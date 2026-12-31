@@ -34,7 +34,7 @@ dialog{width:min(560px,calc(100% - 24px));max-height:88dvh;overflow:auto;border:
 #modes,#chapters{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;margin-top:14px}#modes button,#chapters button{text-align:left;padding:10px 16px!important;font-size:18px!important}#modes small,#chapters small{display:block;font:600 14px/1.35 Nunito,system-ui,sans-serif;margin-top:3px}
 .tick{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.tick input{width:24px;height:24px;accent-color:var(--act,#c92f20)}#tunes{margin-top:10px}#clues{margin:14px 0}#levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}#levels button{min-height:56px;padding:4px;font:700 20px/1 Grandstander,cursive}#levels .done{background:var(--act,#c92f20);color:var(--acti,#fff)}#levels .now{background:var(--ink);color:var(--bg)}.lock{width:20px;height:20px;vertical-align:-3px;margin-inline-end:6px}#levels .lock{display:block;margin:4px auto 0;width:16px;height:16px}#lnote,#rnote{margin:8px 0}dialog button:disabled{opacity:.62}#ver{font-size:13px;margin:18px 0 0}#wipe.sure{background:#c92f20;color:#fff}
 #talk #rank{display:none}.title #talk #rank{display:block;max-width:420px;margin:0 auto 16px}#scene #bar{background:#3d2138}#scene #bar i{background:#f5b93a}.title #picks{max-width:420px;margin:auto}
-#board .ob::after{content:"";position:absolute;right:4%;bottom:4%;width:44%;height:44%;background:var(--o) center/contain no-repeat;pointer-events:none}#board .ob.x::before{inset:12% 52% 52% 12%}
+#board.open .ob::after{animation:rise .6s .5s both;content:"";position:absolute;right:4%;bottom:4%;width:44%;height:44%;background:var(--o) center/contain no-repeat;pointer-events:none}#board.open .ob.x::before{inset:12% 52% 52% 12%}
 #board.told button{filter:brightness(.5)}#board.told .spot{filter:none;z-index:2;animation:glow 1s ease-in-out infinite alternate}@keyframes glow{from{box-shadow:0 0 0 3px #f5b93a}to{box-shadow:0 0 0 7px #ffe27a}}
 #legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:16px;font-size:14px}#legend:empty{display:none}#legend span{display:flex;align-items:center;gap:5px}#legend svg,#msg svg{width:26px;height:26px;padding:2px;background:#fff1d0;border-radius:7px;flex:none}#msg svg{width:34px;height:34px;float:left;margin:2px 10px 0 0}
 #fx{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);pointer-events:none}
@@ -104,7 +104,7 @@ ul{margin:0;padding-left:20px}h2{font:700 20px/1.2 Grandstander,cursive;margin:8
 <h3>How to play</h3><ul><li>Put one <span data-w="one"></span> in every row, every column and every colour.</li><li>They can’t touch, not even at the corners.</li><li>Tap once for a cross, twice to place someone, a third time to clear.</li><li>Drag to cross out many squares at once.</li><li>No guessing needed. In Story, Starter and Easy, there’s always a row, column or colour with one free square left.</li></ul>
 <h3>Characters in puzzles</h3><div id="themes" role="group" aria-label="Characters"></div><div id="cast"></div>
 <h3>Start over</h3><p id="rnote">This clears your levels, points, chapters and best times on this device. Your music and other options stay.</p><div class="row" id="rrow"><button id="wipe">Reset my progress</button><button id="keep" hidden>Keep it</button></div>
-<p id="ver">Version 9</p></dialog>
+<p id="ver">Version 10</p></dialog>
 <script>
 /*ENGINE*/
 // Each puzzle comes from its seed, so a level or a day is the same board for everyone.
@@ -230,11 +230,11 @@ function paint(){
     if((v===2)!==!!el.firstChild)el.innerHTML=v===2?draw(P.look[P.g[c]]):'';
     el.classList.toggle('x',v===1);el.classList.toggle('bad',bad.has(c));el.classList.toggle('pop',anim.includes(c)&&v===2);
     el.classList.toggle('look',!!hint?.look.includes(c));el.classList.toggle('out',!!hint?.out.includes(c));
-    el.setAttribute('aria-label',`Row ${(c/n|0)+1}, column ${c%n+1}, ${a} colour, ${v===2?a+(bad.has(c)?', clashes':''):v===1?'crossed out':'empty'}${P.at?.[c]?', '+THING[P.at[c]][0]:''}`)});
+    el.setAttribute('aria-label',`Row ${(c/n|0)+1}, column ${c%n+1}, ${a} colour, ${v===2?a+(bad.has(c)?', clashes':''):v===1?'crossed out':'empty'}${won&&P.at?.[c]?', '+THING[P.at[c]][0]:''}`)});
   anim=[];[...$('crew').children].forEach((s,i)=>s.classList.toggle('in',ps.some(p=>P.g[p]===i)));
   $('undo').disabled=won||!past.length;$('reset').disabled=!cells.some(Boolean);$('hint').disabled=won;
   $('time').textContent=clock(t);$('best').textContent=S.best[S.mode]!=null?'Best '+clock(S.best[S.mode]):'';
-  $('frame').classList.toggle('won',won);return bad.size}
+  $('frame').classList.toggle('won',won);$('board').classList.toggle('open',won);$('legend').hidden=!won;if(!won){asking=false;$('board').classList.remove('told')}return bad.size}
 
 function change(fn,remember=true){if(won)return;if(remember)past.push([...cells]);fn();const had=hint;hint=null;
   const bad=paint();if(!bad&&put().length===P.n){won=true;if(!used)S.best[S.mode]=Math.min(t,S.best[S.mode]??1e9);cheer(award(key,used));rank();notes();sparks(0,true);$('next').disabled=S.mode==='daily'?!back:!canLv(S.mode,(S.level[S.mode]||1)+1);if(Music.on())Music.chime();paint()}
@@ -360,14 +360,14 @@ cake:['cake','<path d="M3 12h18v9H3z" fill="#ffd9b5"/><path d="M3 12q0-4 9-4t9 4
 gear:['gear wheel','<path d="M12 1v22M1 12h22M4 4l16 16M20 4L4 20" stroke-width="4"/><circle cx="12" cy="12" r="7.500" fill="#e0a91c"/><circle cx="12" cy="12" r="2.500" fill="#fff3d9"/>'],bell:['bell','<path d="M4 18q3-3 3-8 0-7 5-7t5 7q0 5 3 8z" fill="#ffd84d"/><path d="M10 20.500q2 2 4 0"/>'],chair:['armchair','<path d="M6 12V6q6-5 12 0v6z" fill="#e2607a"/><path d="M2 11q4-2 5 3h10q1-5 5-3v8H2z" fill="#c9445f"/><path d="M5 19v3M19 19v3"/>'],book:['book','<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1z" fill="#fff"/><path d="M12 6v14"/>'],
 key:['golden key','<path d="M11 12h11v5M17 12v4" stroke-width="4"/><path d="M11 12h11v5M17 12v4" stroke="#ffd84d" stroke-width="1.800"/><circle cx="7" cy="12" r="5" fill="#ffd84d"/><circle cx="7" cy="12" r="1.600" fill="#fff"/>']};
 const thing=k=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${K}" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round">${THING[k][1]}</svg>`;
-// The key thing lies where its finder ends up. The rest go on other squares, one of them under somebody else.
+// Hidden until the map is solved, so nothing gives the answer away. The key thing lies where its finder ends up. The rest go on other squares, one of them under somebody else.
 function lay(){P.at={};if(S.mode!=='story'){$('legend').innerHTML='';return}const c=chap(),R=rng('map'+key),home=P.sol[P.look.indexOf(who(c.who))];P.at[home]=c.things[0];
   const free=shuffle(P.g.map((_,i)=>i).filter(i=>!P.sol.includes(i)),R),busy=shuffle(P.sol.filter(i=>i!==home),R);c.things.slice(1).forEach((k,i)=>{P.at[i?free[i]:busy[0]]=k});
   for(const i in P.at){const el=$('board').children[i];el.classList.add('ob');el.style.setProperty('--o',`url("data:image/svg+xml,${encodeURIComponent(thing(P.at[i]))}")`)}
   $('legend').innerHTML=c.things.map((k,i)=>[k,i]).sort((a,b)=>THING[a[0]][0]<THING[b[0]][0]?-1:1).map(([k])=>`<span>${thing(k)}${THING[k][0]}</span>`).join('')}
 // Reading the finished map: tap the person standing at the right thing.
 let asking=false;
-function question(gain=''){const c=chap();asking=true;say(`Map solved!${gain} ${c.ask} Tap them on the map.`,'Show me',reveal,c.things[0])}
+function question(gain=''){const c=chap();asking=true;say(`The fog lifts!${gain} ${c.ask} Tap them on the map.`,'Show me',reveal,c.things[0])}
 function reveal(){if(!asking)return;asking=false;const c=chap(),k=key;S.found[S.level.story||1]=1;save();$('board').classList.add('told');$('board').children[P.sol[P.look.indexOf(who(c.who))]].classList.add('spot');if(Music.on())Music.chime();
   say(c.found,'What happens next',learn,c.things[0]);setTimeout(()=>{if(key===k&&won&&$('scene').hidden&&!document.querySelector('dialog[open]'))learn()},2600)}
 function answer(i){if(cells[i]!==2)return;const c=chap(),n=C[P.look[P.g[i]]][0];if(n===c.who)return reveal();say(`That’s ${n}, but not the right square. ${c.ask}`,'Show me',reveal,c.things[0])}
