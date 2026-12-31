@@ -2,7 +2,7 @@
 
 A calm logic puzzle for the browser. Place one character in every row, column and colour, with no two touching, not even at the corners.
 
-- A daily puzzle plus endless Easy, Medium, Hard and Expert puzzles, each with one solution you can reach by logic
+- A daily puzzle plus endless Starter, Easy, Medium, Hard and Expert puzzles, each with one solution you can reach by logic
 - Two casts: Sherlock Holmes and animals
 - Hints that explain the next step, levels and ranks, and six calm tunes
 
