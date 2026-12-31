@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Baker Street puzzle</title>
+<meta name="description" content="A calm logic puzzle with a chibi Sherlock Holmes cast. Place one character in every row, column and colour, with no two touching. Free daily puzzle.">
+<meta property="og:title" content="Baker Street puzzle">
+<meta property="og:description" content="A calm logic puzzle with a chibi Sherlock Holmes cast. Place one character in every row, column and colour, with no two touching. Free daily puzzle.">
+<meta name="theme-color" content="#74233a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%2374233a%27/%3E%3Ccircle%20cx%3D%2727%27%20cy%3D%2727%27%20r%3D%2714%27%20fill%3D%27%23ffeccb%27%20stroke%3D%27%23f5b93a%27%20stroke-width%3D%275%27/%3E%3Cpath%20d%3D%27M38%2038l14%2014%27%20stroke%3D%27%23f5b93a%27%20stroke-width%3D%278%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@700;800&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffc933,#2b1437);--ink:light-dark(#35173f,#fff1d0);--soft:light-dark(#ffdd7a,#432455);--hill:light-dark(#f7a928,#3a1c4a);--frame:light-dark(#35173f,#14071b);--go:#e8402f;--line:#35173f}
+:root[data-cast=sherlock]{--bg:light-dark(#74233a,#260d18);--ink:#ffeccb;--soft:light-dark(#93384f,#451c2c);--frame:light-dark(#2b0d18,#0f0409);--act:#f5b93a;--acti:#35173f}
+[data-cast=sherlock] body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='xMidYMax slice'%3E%3Cpath fill='%23000' fill-opacity='.13' d='M0 300V190h60v-30h14v30h50l40-40 40 40v-60h16v60h70v-50h90v-26h12v26h40v60h60V120l8-14V84l22-54 22 54v22l8 14v90h90l44-44 44 44v-70h12v70h60v-40h80v-30h14v30h40v50h60q0-60 50-66V94l6-20 6 20v24q50 6 50 66h92v116z'/%3E%3C/svg%3E") bottom/max(100%,900px) auto no-repeat fixed,var(--bg)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:radial-gradient(130vmax 60vmax at 85% 118%,var(--hill) 60%,transparent 60.2%) fixed,var(--bg);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:16px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr);justify-items:center}
+main>*{width:100%;max-width:560px}
+h1{font:800 clamp(34px,8vw,52px)/1.05 Grandstander,"Comic Sans MS",cursive;margin:0}
+button{font:800 16px/1.1 Nunito,system-ui,sans-serif;color:inherit;background:var(--soft);border:0;border-radius:14px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px}
+.clock{text-align:right;font-variant-numeric:tabular-nums}.clock b{display:block;font:800 26px/1 Grandstander,cursive}
+#rank>div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:15px}#xp{white-space:nowrap}#rank b{font:700 18px/1.3 Grandstander,cursive}#bar{height:12px;border-radius:6px;background:var(--soft);overflow:hidden;margin-top:4px}#bar i{display:block;height:100%;border-radius:6px;background:var(--act,#c92f20);transition:width .6s}
+#tune{display:flex;align-items:center;gap:10px}#music{flex:none}#vol{flex:1;height:44px;margin:0;accent-color:var(--act,#c92f20);cursor:pointer}
+#tunes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#tunes button{padding:6px 4px;font-size:14px}
+#modes{display:flex;gap:6px}#modes button{flex:1 1 auto;padding:8px 4px;font-size:15px}
+#modes [aria-pressed=true],#tunes [aria-pressed=true],#themes [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.level{display:flex;align-items:center;justify-content:space-between;gap:8px}.level b{font:700 20px/1.1 Grandstander,cursive;text-align:center}
+.level button{width:48px;font-size:22px;padding:0}
+#crew{display:flex;justify-content:center;padding:0 14px;margin-bottom:-7px}
+#crew svg{flex:0 1 50px;width:0;height:auto;aspect-ratio:1;opacity:.35;transform:translateY(26%);transition:transform .25s,opacity .25s}
+#crew svg.in{opacity:1;transform:none}
+#frame{background:var(--frame);padding:10px;border-radius:22px;box-shadow:0 7px 0 color-mix(in srgb,var(--frame) 60%,#000);position:relative}
+#board{display:grid;border-radius:12px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;aspect-ratio:1}
+#board button{all:unset;box-sizing:border-box;position:relative;cursor:pointer;background:var(--c);box-shadow:0 0 0 .5px var(--c);border:solid rgba(53,23,63,.16);border-width:0 1px 1px 0}
+#board .r{border-right:3px solid var(--line)}#board .b{border-bottom:3px solid var(--line)}
+#board button:focus-visible{box-shadow:inset 0 0 0 4px #35173f}
+#board svg{position:absolute;inset:4%;width:92%;height:92%;pointer-events:none}
+#board .x::before{content:"";position:absolute;inset:36%;background:linear-gradient(45deg,transparent 40%,#35173f 40% 60%,transparent 60%),linear-gradient(-45deg,transparent 40%,#35173f 40% 60%,transparent 60%);opacity:.75}
+#board .bad{background:repeating-linear-gradient(45deg,#e8402f 0 7px,#ff7262 7px 14px)}
+#board .look{box-shadow:inset 0 0 0 4px #fff}
+#board .out{box-shadow:inset 0 0 0 4px #e8402f}
+#board .pop svg{animation:pop .22s ease-out}
+.won #board svg{animation:hop .5s calc(var(--i)*70ms) ease-in-out 3}
+@keyframes pop{from{transform:scale(.4)}70%{transform:scale(1.12)}}
+@keyframes hop{50%{transform:translateY(-16%) rotate(5deg)}}
+#say{min-height:62px;margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#say p{margin:0}#act{background:var(--act,#c92f20);color:var(--acti,#fff);flex:none}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#hint{background:var(--ink);color:var(--bg)}
+ul{margin:0;padding-left:20px}h2{font:700 20px/1.2 Grandstander,cursive;margin:8px 0 4px}
+#themes{display:flex;gap:6px}#themes button{flex:1}#cast{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 6px;margin-top:12px}figure{margin:0;text-align:center}figure svg{display:block;width:100%;max-width:76px;margin:auto;padding:5px;border-radius:12px;background:var(--c)}figcaption{font-size:13px;line-height:1.2;margin-top:4px}
+@media(min-width:900px){h1{font-size:40px}
+main{grid-template-columns:320px minmax(0,1fr);grid-template-rows:repeat(7,auto) 1fr;column-gap:56px;padding:28px 32px;align-items:start}
+main>*{grid-column:1}.play{grid-column:2;grid-row:1/9;max-width:min(640px,calc(100dvh - 190px));min-width:420px}
+#modes{flex-wrap:wrap}#modes button{flex-basis:30%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+</style></head><body>
+<main>
+<div class="top"><h1 id="title">Baker Street</h1><div class="clock"><b id="time">0:00</b><span id="best"></span></div></div>
+<div id="rank"><div><b id="lv"></b><span id="xp"></span></div><div id="bar"><i></i></div></div>
+<div id="modes" role="group" aria-label="Difficulty"></div>
+<div class="level"><button id="prev" aria-label="Previous puzzle">‹</button><b id="name"></b><button id="next" aria-label="Next puzzle">›</button></div>
+<div class="play"><div id="crew" aria-hidden="true"></div><div id="frame"><div id="board" role="group" aria-label="Puzzle board"></div></div>
+<div id="say"><p id="msg" role="status"></p><button id="act" hidden></button></div></div>
+<div class="tools"><button id="undo">Undo</button><button id="reset">Clear</button><button id="hint">Hint</button></div>
+<div id="tune"><button id="music">Play music</button><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" value="60"></div>
+<div id="tunes" role="group" aria-label="Choose music"></div>
+<div><h2>How to play</h2><ul><li>Put one <span data-w="one"></span> in every row, every column and every colour.</li><li>They can’t touch, not even at the corners.</li><li>Tap once for a cross, twice to place someone, a third time to clear.</li><li>Cross out blocked squares yourself. Drag to cross out many at once.</li></ul>
+<h2>Characters</h2><div id="themes" role="group" aria-label="Characters"></div><div id="cast"></div></div>
+</main>
+<script>
+/*ENGINE*/
+// Each puzzle comes from its seed, so a level or a day is the same board for everyone.
+function rng(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,R){for(let i=a.length;i>1;){const j=R()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const near=(n,c)=>{const r=c/n|0,k=c%n,o=[];if(r)o.push(c-n);if(r<n-1)o.push(c+n);if(k)o.push(c-1);if(k<n-1)o.push(c+1);return o};
+const hits=(n,g,a,b)=>{if(a===b)return false;const r=Math.abs((a/n|0)-(b/n|0)),k=Math.abs(a%n-b%n);return !r||!k||g[a]===g[b]||r<2&&k<2};
+function openCells(n,g,put,cross){return g.map((_,c)=>!cross.has(c)&&!put.some(p=>p===c||hits(n,g,p,c)))}
+// The easiest next deduction: place, or rule squares out. level 1 = last square, 2 = one line or colour, 3 = groups.
+function nextStep(n,g,put,cand){
+  const of=[c=>c/n|0,c=>c%n,c=>g[c]],units=[];
+  for(let t=0;t<3;t++)for(let i=0;i<n;i++)if(!put.some(p=>of[t](p)===i)){
+    const cells=[];cand.forEach((ok,c)=>{if(ok&&of[t](c)===i)cells.push(c)});
+    if(!cells.length)return{dead:true};units.push({t,i,cells})}
+  if(!units.length)return null;
+  const one=units.find(u=>u.cells.length===1);if(one)return{level:1,place:one.cells[0],from:[one],look:[]};
+  const group=k=>{for(const[a,b]of[[2,0],[2,1],[0,2],[1,2]]){
+    const us=units.filter(u=>u.t===a).map(u=>({u,m:u.cells.reduce((m,c)=>m|1<<of[b](c),0)}));let found=null;
+    const go=(s,pick,m)=>{if(found)return;let bits=0;for(let x=m;x;x&=x-1)bits++;if(bits>k)return;
+      if(pick.length===k){const mine=new Set(pick.map(p=>p.u.i)),out=[];cand.forEach((ok,c)=>{if(ok&&m>>of[b](c)&1&&!mine.has(of[a](c)))out.push(c)});
+        if(out.length)found={level:k>1?3:2,out,from:pick.map(p=>p.u),into:b,mask:m,look:pick.flatMap(p=>p.u.cells)};return}
+      for(let i=s;i<us.length;i++)go(i+1,[...pick,us[i]],m|us[i].m)};
+    go(0,[],0);if(found)return found}};
+  const g1=group(1);if(g1)return g1;
+  for(const u of[...units].sort((x,y)=>x.cells.length-y.cells.length)){
+    const out=[];cand.forEach((ok,c)=>{if(ok&&!u.cells.includes(c)&&u.cells.every(d=>hits(n,g,c,d)))out.push(c)});
+    if(out.length)return{level:2,squeeze:true,out,from:[u],look:u.cells}}
+  for(let k=2;k<=3;k++){const s=group(k);if(s)return s}
+  return{stuck:true}}
+function grade(n,g){const put=[],cross=new Set();let top=0,hard=0;for(;;){const s=nextStep(n,g,put,openCells(n,g,put,cross));if(!s)return{top,hard};if(s.dead||s.stuck)return null;
+  top=Math.max(top,s.level);if(s.level>2)hard++;if(s.place!=null)put.push(s.place);else s.out.forEach(c=>cross.add(c))}}
+function other(n,g,sol,R){ // a solution that differs from sol, or null
+  const at=[],order=[...Array(n).keys()];shuffle(order,R);
+  const go=(r,cm,gm)=>{if(r===n)return at.some((c,i)=>c!==sol[i]);
+    for(const c of order){const q=g[r*n+c];if(cm>>c&1||gm>>q&1||r&&Math.abs(at[r-1]-c)<2)continue;at[r]=c;if(go(r+1,cm|1<<c,gm|1<<q))return true}return false};
+  return go(0,0,0)?at:null}
+function whole(n,g,q,skip){const cs=[];g.forEach((v,c)=>{if(v===q&&c!==skip)cs.push(c)});const seen=new Set([cs[0]]),st=[cs[0]];while(st.length)for(const d of near(n,st.pop()))if(g[d]===q&&d!==skip&&!seen.has(d)){seen.add(d);st.push(d)}return seen.size===cs.length}
+function make(n,seed,want){const R=rng(seed);let spare=null;
+  for(let tries=0;tries<600;tries++){
+    const sol=[],go=r=>{if(r===n)return true;for(const c of shuffle([...Array(n).keys()],R)){if(sol.slice(0,r).includes(c)||r&&Math.abs(sol[r-1]-c)<2)continue;sol[r]=c;if(go(r+1))return true}return false};go(0);
+    const g=Array(n*n).fill(-1),w=sol.map((c,r)=>{g[r*n+c]=r;return .15+R()**2});
+    for(let left=n*n-n;left;){const e=[];g.forEach((v,c)=>{if(v<0)for(const d of near(n,c))if(g[d]>=0)e.push([c,g[d]])});
+      let sum=0;for(const x of e)sum+=w[x[1]];let p=R()*sum,x=e[e.length-1];for(const y of e)if((p-=w[y[1]])<=0){x=y;break}g[x[0]]=x[1];left--}
+    let ok=false;for(let k=0;k<80;k++){const alt=other(n,g,sol,R);if(!alt){ok=true;break}
+      const mv=[];alt.forEach((c,r)=>{if(c===sol[r])return;const x=r*n+c;if(!whole(n,g,g[x],x))return;for(const d of near(n,x))if(g[d]!==g[x])mv.push([x,g[d]])});
+      if(!mv.length)break;const m=mv[R()*mv.length|0];g[m[0]]=m[1]}
+    if(!ok)continue;const v=grade(n,g);if(!v)continue;
+    const out={n,g,sol:sol.map((c,r)=>r*n+c),...v,tries};
+    if(want<0?v.top<=-want:v.top===want)return out;spare=spare||out;if(tries>250&&spare)return spare}
+  return spare}
+/*END*/
+{
+const $=i=>document.getElementById(i),K='#35173f';
+// Sprites: 64-unit heads, lit from the upper left.
+const eyes=(x,y,r=3.4)=>[32-x,32+x].map(c=>`<circle cx="${c}" cy="${y}" r="${r}" fill="${K}" stroke="none"/><circle cx="${c-1.1}" cy="${y-1.2}" r="${r*.35}" fill="#fff" stroke="none"/>`).join('');
+const pair=s=>s+`<g transform="matrix(-1 0 0 1 64 0)">${s}</g>`;
+const smile=y=>`<path d="M26 ${y}q3 4 6 0q3 4 6 0" fill="none"/>`;
+const nose=(y,f=K)=>`<path d="M28 ${y}h8l-4 4.500z" fill="${f}" stroke="none"/>`;
+const blush=(y,f='#ff8f8f')=>pair(`<ellipse cx="15" cy="${y}" rx="4" ry="2.600" fill="${f}" stroke="none" opacity=".8"/>`);
+const head=(f,s,rx=24,ry=20,cy=36)=>`<ellipse cx="32" cy="${cy}" rx="${rx}" ry="${ry}" fill="${s}"/><ellipse cx="30.500" cy="${cy-2}" rx="${rx-2.8}" ry="${ry-3.4}" fill="${f}" stroke="none"/>`;
+const A=[
+['cat','#ff9d42',pair(`<path d="M10 32L11 8L28 19z" fill="#6d6580"/><path d="M15 21l0-6l6 4z" fill="#ffb3c4" stroke="none"/>`)+head('#7d7592','#665e7a')+`<ellipse cx="32" cy="44" rx="11" ry="8" fill="#fff" stroke="none"/>`+eyes(11,34)+nose(39,'#ff8fa8')+smile(45)+pair(`<path d="M4 38l9 1M5 46l8-2" fill="none" stroke-width="1.600"/>`)],
+['frog','#86cc50',pair(`<circle cx="17" cy="18" r="10" fill="#4aa33c"/><circle cx="17" cy="18" r="6" fill="#fff" stroke="none"/><circle cx="18" cy="18" r="3.600" fill="${K}" stroke="none"/>`)+head('#5dbb49','#3f9136',26,19,39)+blush(43,'#ffa38a')+`<path d="M18 42q14 13 28 0" fill="none"/><path d="M29 33v.1M35 33v.1" stroke-width="3"/>`],
+['pig','#ff9cc2',pair(`<path d="M12 28L9 9q12 0 17 9z" fill="#ee6796"/>`)+head('#ff86ae','#e85f8e',25,21,36)+eyes(12,31)+`<ellipse cx="32" cy="41" rx="10" ry="7.500" fill="#ffb9d0"/>`+pair(`<ellipse cx="28.500" cy="41" rx="2" ry="3" fill="${K}" stroke="none"/>`)+`<path d="M27 52q5 3 10 0" fill="none"/>`],
+['penguin','#5fb0f0',`<ellipse cx="32" cy="34" rx="25" ry="26" fill="#2c3560"/>`+pair(`<ellipse cx="24" cy="36" rx="12" ry="16" fill="#fff" stroke="none"/>`)+eyes(10,31)+`<path d="M24 38q8-7 16 0l-8 9z" fill="#ffae2b"/>`+blush(43)],
+['lion','#ffdc4a',Array.from({length:12},(_,i)=>`<circle cx="${32+21*Math.cos(i*Math.PI/6)}" cy="${33+21*Math.sin(i*Math.PI/6)}" r="8.500" fill="#c4571f"/>`).join('')+`<circle cx="32" cy="33" r="22" fill="#c4571f" stroke="none"/>`+head('#ffc154','#eb9c2f',19,17,35)+eyes(8,32)+`<ellipse cx="32" cy="43" rx="8" ry="5.500" fill="#fff0cf" stroke="none"/>`+nose(38)+smile(44)],
+['elephant','#b69df0',pair(`<path d="M18 16C4 10-1 24 4 36q5 11 15 7z" fill="#7488a8"/><path d="M15 22q-8 0-6 11q2 6 7 5z" fill="#f2a5b8" stroke="none"/>`)+head('#9db0cc','#8195b5',19,21,30)+eyes(9,28)+`<path d="M26 36q-1 17 5 22q6 4 11-2q1-4-4-3q-1 0-1-17" fill="#9db0cc"/><path d="M27 43h9M28 48.500h8" fill="none" stroke-width="1.600"/>`],
+['fox','#f0685a',pair(`<path d="M9 34L8 5L28 18z" fill="#e06a14"/><path d="M13 20V12l8 6z" fill="${K}" stroke="none"/>`)+`<path d="M5 31Q32 5 59 31Q52 47 32 59Q12 47 5 31z" fill="#ff8a2a"/>`+pair(`<path d="M7 33q14 0 25 24q-18-8-25-24z" fill="#fff" stroke="none"/>`)+eyes(11,33)+`<circle cx="32" cy="55" r="4" fill="${K}" stroke="none"/>`],
+['panda','#f1e6d2',pair(`<circle cx="13" cy="16" r="9" fill="${K}"/>`)+head('#fff','#d5cbdc',25,22,36)+pair(`<ellipse cx="20" cy="34" rx="7" ry="8.500" fill="${K}" stroke="none" transform="rotate(25 20 34)"/><circle cx="21" cy="33" r="2.600" fill="#fff" stroke="none"/>`)+nose(42)+smile(48)],
+['bear','#c08a5c',pair(`<circle cx="14" cy="17" r="9" fill="#6b3f22"/><circle cx="14" cy="17" r="4.500" fill="#d79a68" stroke="none"/>`)+head('#8a5530','#6b3f22',24,21,36)+`<ellipse cx="32" cy="44" rx="11" ry="8.500" fill="#e8bd8f" stroke="none"/>`+eyes(11,32)+nose(39)+smile(45)],
+['koala','#4fc4b0',pair(`<circle cx="12" cy="24" r="11.500" fill="#77819a"/><circle cx="12" cy="24" r="6" fill="#fbd3da" stroke="none"/>`)+head('#a3aec4','#838ea8',21,21,36)+eyes(12,33)+`<ellipse cx="32" cy="39" rx="5" ry="7.500" fill="${K}" stroke="none"/><path d="M27 51q5 3 10 0" fill="none"/>`]];
+// Baker Street: chibi heads drawn for this game from Conan Doyle's original stories. Same colour order as the animals.
+const FACE='M11 35C11 15 53 15 53 35C53 49 42 58 32 58C22 58 11 49 11 35z';
+const face=(f='#ffdcc0',s='#f0b795')=>pair(`<circle cx="11.500" cy="40" r="4" fill="${s}"/>`)+`<path d="${FACE}" fill="${s}"/><path d="M13 35C13 17 50 17 50 35C50 47 40 54.500 31 54.500C22 54.500 13 47 13 35z" fill="${f}" stroke="none"/>`;
+const gaze=(iris,y=40,x=9.500)=>[32-x,32+x].map(c=>`<ellipse cx="${c}" cy="${y}" rx="4.400" ry="6" fill="${K}" stroke="none"/><ellipse cx="${c}" cy="${y+1.8}" rx="3.100" ry="3.700" fill="${iris}" stroke="none"/><circle cx="${c-1.4}" cy="${y-2.4}" r="1.900" fill="#fff" stroke="none"/><circle cx="${c+1.6}" cy="${y+3}" r=".9" fill="#fff" stroke="none"/>`).join('');
+const brow=(a,b,w=2.4)=>pair(`<path d="M17 ${a}L27 ${b}" fill="none" stroke-width="${w}"/>`);
+const lash=pair('<path d="M16.500 37l-3-2.500M18 34.500q4-3 9 0" fill="none" stroke-width="2"/>');
+const mouth='<path d="M29 51q3 2.500 6 0" fill="none" stroke-width="2"/>',cheek=blush(47,'#ff8f8f');
+const C=[
+['Holmes',A[0][1],face()+`<path d="M12 34Q11 22 20 20H45Q53 22 52 34L46 27L41 32L35 26L28 32L22 27z" fill="#3a2a35"/>`+gaze('#4b8fd6')+brow(33,34)+`<path d="M35 51q3 1 5-1" fill="none"/><path d="M39 50l8 4v-3h9v5q0 5-5 5q-4 0-5-4l-8-5z" fill="#7a3f1d"/><path d="M8 27Q9 4 32 4Q55 4 56 27Q32 17 8 27z" fill="#a9763f"/><path d="M20 21Q21 8 32 4Q43 8 44 21M10 17Q32 8 54 17" fill="none" stroke="#6f4620" stroke-width="2"/><path d="M8 27Q32 15 56 27Q50 33 32 27Q14 33 8 27z" fill="#8a5a2b"/>`+pair(`<path d="M7 24Q2 34 8 42Q15 38 14 25z" fill="#a9763f"/>`)+`<path d="M32 5l-7-3v6zM32 5l7-3v6z" fill="#6f4620"/>`],
+['Wiggins',A[1][1],face('#ffd3ad','#e9a87c')+`<path d="M11 38Q9 24 18 21H46Q55 24 53 38L48 30L43 35L37 28L30 34L24 28L18 35z" fill="#c4622a"/>`+gaze('#4a9a3f')+`<path d="M19 48v.1M23 49.500v.1M41 49.500v.1M45 48v.1" stroke="#c4622a" stroke-width="2.400"/><path d="M26 50q6 6 12 0z" fill="#fff" stroke-width="2"/><path d="M6 25Q4 7 32 6Q60 7 58 25Q32 16 6 25z" fill="#6b7f8f"/><path d="M14 25Q32 14 50 25Q46 32 32 27Q18 32 14 25z" fill="#4d5f70"/><path d="M32 7Q22 10 19 19M32 7Q42 10 45 19" fill="none" stroke="#4d5f70" stroke-width="1.800"/><circle cx="32" cy="6" r="2.500" fill="#4d5f70"/>`],
+['Irene',A[2][1],`<circle cx="32" cy="10" r="9" fill="#8c2f39"/><path d="M6 44Q3 12 32 11Q61 12 58 44Q58 54 50 55H14Q6 54 6 44z" fill="#8c2f39"/>`+face('#ffe3d0','#f3bda5')+`<path d="M11 40Q8 18 32 17Q56 18 53 40Q48 34 45 26Q34 32 22 27Q17 35 11 40z" fill="#a83b45"/>`+gaze('#8a55c7',41)+lash+cheek+`<path d="M28 51q4 4 8 0q-2-2-4-1q-2-1-4 1z" fill="#d92f48" stroke-width="1.200"/>`+pair('<path d="M10 45v8" stroke="#ffe27a" stroke-width="3.500"/>')+`<path d="M44 16l-7-5v10zM44 16l7-5v10z" fill="#ffe27a"/><circle cx="44" cy="16" r="2.500" fill="#fff"/>`],
+['Lestrade',A[3][1],face('#ffd9b5','#e8ae84')+pair(`<path d="M10 26H18L15 47Q10 44 10 36z" fill="#2c2733"/>`)+gaze('#7a5a3a')+brow(31,34,3)+`<path d="M27 52h10" fill="none"/><path d="M13 24V16Q14 3 32 3Q50 3 51 16V24z" fill="#4a4458"/><path d="M13 19H51V25H13z" fill="#2c2733"/><path d="M5 24Q10 28 32 27Q54 28 59 24Q58 32 32 32Q6 32 5 24z" fill="#4a4458"/>`],
+['Mary',A[4][1],`<path d="M6 40Q4 13 32 13Q60 13 58 40Q60 56 53 60Q46 58 46 50H18Q18 58 11 60Q4 56 6 40z" fill="#d99a2b"/>`+face('#ffe6d4','#f5c3a8')+`<path d="M11 41Q8 18 32 18Q56 18 53 41Q50 34 47 29Q41 34 32 26Q23 34 17 29Q14 34 11 41z" fill="#f5c04a"/>`+gaze('#2f86d1',41)+lash+cheek+mouth+`<path d="M10 23Q12 6 32 6Q52 6 54 23Q32 14 10 23z" fill="#f4f0ff"/><path d="M10 23Q32 13 54 23Q53 27 32 20Q11 27 10 23z" fill="#4a7fc4"/><path d="M45 13Q50 0 60 3Q60 14 48 18z" fill="#fff"/>`],
+['Moriarty',A[5][1],pair(`<path d="M12 26Q4 36 7 48Q14 46 15 36z" fill="#aaa7b8"/>`)+face('#f3dccf','#d5b0a8')+gaze('#d0314f',41)+brow(31,36,3)+`<path d="M25 51q8 5 14-2" fill="none"/>`+`<circle cx="41.500" cy="41" r="8" fill="none" stroke="#e0a91c" stroke-width="2.200"/><path d="M49 44q3 7 0 13" fill="none" stroke="#e0a91c" stroke-width="1.600"/><path d="M15 25L13 2H51L49 25z" fill="#332642"/><path d="M14.500 17H49.500L49 25H15z" fill="#8a2350"/><path d="M4 24Q32 31 60 24Q60 32 32 32Q4 32 4 24z" fill="#332642"/>`],
+['the Hound',A[6][1],pair(`<path d="M17 14Q3 10 3 26Q3 38 9 42Q16 36 18 24z" fill="#211a2b"/>`)+`<path d="M12 30Q12 9 32 9Q52 9 52 30Q52 40 45 45Q44 60 32 60Q20 60 19 45Q12 40 12 30z" fill="#3a3148"/><ellipse cx="32" cy="48" rx="12" ry="10" fill="#584c6b"/>`+pair(`<path d="M15 27L28 32Q26 38 20 36Q16 34 15 27z" fill="#d8ff5a" stroke-width="1.600"/><circle cx="22.500" cy="32.500" r="1.900" fill="${K}" stroke="none"/>`)+`<path d="M26 41h12l-6 7z" fill="${K}"/><path d="M22 51q10 6 20 0" fill="none"/>`+pair('<path d="M23.500 52l2 6l3-4.500z" fill="#fff" stroke-width="1.200"/>')],
+['Mrs Hudson',A[7][1],`<path d="M8 40Q6 14 32 14Q58 14 56 40L50 50H14z" fill="#9a94a6"/>`+face('#ffe0cc','#efb9a0')+`<path d="M11 38Q9 19 32 19Q55 19 53 38Q46 34 32 23Q18 34 11 38z" fill="#c3bdcc"/><path d="M17 41q5-5 10 0M37 41q5-5 10 0" fill="none" stroke-width="2.600"/>`+cheek+`<path d="M26 49q6 5 12 0" fill="none"/><path d="M8 25a5 5 0 0 1 2-9a7 7 0 0 1 10-8a8 8 0 0 1 12-4a8 8 0 0 1 12 4a7 7 0 0 1 10 8a5 5 0 0 1 2 9Q32 12 8 25z" fill="#fff"/><path d="M12 19Q32 8 52 19" fill="none" stroke="#e2607a" stroke-width="3"/>`],
+['Mycroft',A[8][1],pair(`<circle cx="6" cy="40" r="4" fill="#e9a98c"/>`)+`<path d="M5 38Q5 12 32 12Q59 12 59 38Q59 60 32 60Q5 60 5 38z" fill="#eeb394"/><path d="M7.500 37Q8 14 31 14Q55 14 55 37Q55 56 31 56Q8 56 7.500 37z" fill="#ffd9c0" stroke="none"/><path d="M5 38Q2 7 32 6Q62 7 59 38Q55 32 53 23Q36 25 22 15Q12 24 5 38z" fill="#33405e"/><path d="M22 15Q34 9 50 14" fill="none" stroke="#6478a5" stroke-width="2"/>`+pair(`<path d="M15 38h12" fill="none" stroke-width="3"/><path d="M17 39h8q0 6-4 6t-4-6z" fill="#4b8fd6" stroke-width="1.400"/>`)+brow(31,31,2.6)+blush(47)+`<path d="M28 49h8M24 55q8 4 16 0" fill="none" stroke-width="2"/>`],
+['Watson',A[9][1],face('#ffd8b8','#eaac86')+`<path d="M11 38Q3 12 24 10Q30 4 42 9Q60 12 53 38Q50 30 45 27Q34 29 25 22Q20 30 11 38z" fill="#b5722f"/><path d="M20 16Q30 10 42 14" fill="none" stroke="#e0a45c" stroke-width="2.200"/>`+gaze('#3c8a63',38)+brow(29,29,2.6)+`<path d="M32 47Q24 43 15 51Q24 56 32 51Q40 56 49 51Q40 43 32 47z" fill="#8f5220"/>`]];
+const T={sherlock:{title:'Baker Street',label:'Sherlock',a:'A character',one:'character',many:'characters',won:'Case closed',ranks:['Newcomer','Errand runner','Lookout','Clue finder','Codebreaker','Constable','Sergeant','Inspector','Chief inspector','Master of disguise','Consulting detective'],A:C},animals:{title:'Pen Pals',label:'Animals',a:'An animal',one:'animal',many:'animals',won:'Everyone’s home',ranks:['Visitor','Helper','Feeder','Junior keeper','Keeper','Senior keeper','Ranger','Head ranger','Vet','Park director','Friend of all animals'],A}};
+let W=T.sherlock;
+const draw=i=>`<svg viewBox="-1 0 66 64" stroke="${K}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${W.A[i][2]}</svg>`;
+
+const M={daily:['Daily',8,2],easy:["Easy",6,-2],medium:['Medium',8,2],hard:['Hard',9,3],expert:['Expert',10,3]};
+let S={theme:'sherlock',mode:'easy',level:{},best:{},games:{},done:{},xp:0,music:false,tune:'dream',vol:60},back=0,P,cells,past=[],hint=null,t=0,won=false,used=false,anim=[],key='';
+const save=()=>{S.games[key]={cells,t,won,used};const ks=Object.keys(S.games);for(const k of ks.slice(0,Math.max(0,ks.length-60)))if(k!==key)delete S.games[k];try{localStorage.setItem('penpals',JSON.stringify(S))}catch{}};
+const day=()=>{const d=new Date;d.setHours(12,0,0,0);d.setDate(d.getDate()-back);return d};
+const clock=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`;
+const put=()=>cells.flatMap((v,c)=>v===2?[c]:[]);
+const say=(m,label,fn)=>{$('msg').textContent=m;$('act').hidden=!label;$('act').textContent=label||'';$('act').onclick=fn||null};
+
+function load(){
+  const m=S.mode,[title,n,want]=M[m],lv=S.level[m]||1,d=day();
+  const id=m==='daily'?`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`:lv;key=m+'-'+id;
+  P=make(n,key,want);P.look=shuffle([...A.keys()],rng('look'+key)).slice(0,n);
+  const g=S.games[key]||{};cells=g.cells?.length===n*n?[...g.cells]:Array(n*n).fill(0);t=g.t||0;won=!!g.won;used=!!g.used;past=[];hint=null;
+  $('name').textContent=m==='daily'?d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}):`${title} puzzle ${lv}`;
+  $('prev').disabled=m!=='daily'&&lv<2;$('next').disabled=m==='daily'&&!back;
+  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  $('board').style.gridTemplateRows=$('board').style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
+  $('board').innerHTML=P.g.map((q,c)=>`<button data-c="${c}" tabindex="${c?-1:0}" style="--c:${A[P.look[q]][1]};--i:${c/n|0}" class="${c%n<n-1&&P.g[c+1]!==q?'r ':''}${P.g[c+n]!==undefined&&P.g[c+n]!==q?'b':''}"></button>`).join('');
+  $('crew').innerHTML=P.look.map(draw).join('');
+  won?cheer():say(cells.some(Boolean)?'Welcome back. Carry on where you left off.':'Start with the smallest colour. Stuck? Hint explains the next step.');
+  paint()}
+
+function paint(){
+  const n=P.n,ps=put(),bad=new Set;ps.forEach(a=>ps.forEach(b=>{if(hits(n,P.g,a,b))bad.add(a)}));
+  [...$('board').children].forEach((el,c)=>{
+    const v=cells[c],a=W.A[P.look[P.g[c]]][0];
+    if((v===2)!==!!el.firstChild)el.innerHTML=v===2?draw(P.look[P.g[c]]):'';
+    el.classList.toggle('x',v===1);el.classList.toggle('bad',bad.has(c));el.classList.toggle('pop',anim.includes(c)&&v===2);
+    el.classList.toggle('look',!!hint?.look.includes(c));el.classList.toggle('out',!!hint?.out.includes(c));
+    el.setAttribute('aria-label',`Row ${(c/n|0)+1}, column ${c%n+1}, ${a} colour, ${v===2?a+(bad.has(c)?', clashes':''):v===1?'crossed out':'empty'}`)});
+  anim=[];[...$('crew').children].forEach((s,i)=>s.classList.toggle('in',ps.some(p=>P.g[p]===i)));
+  $('undo').disabled=won||!past.length;$('reset').disabled=!cells.some(Boolean);$('hint').disabled=won;
+  $('time').textContent=clock(t);$('best').textContent=S.best[S.mode]!=null?'Best '+clock(S.best[S.mode]):'';
+  $('frame').classList.toggle('won',won);return bad.size}
+
+function change(fn,remember=true){if(won)return;if(remember)past.push([...cells]);fn();const had=hint;hint=null;
+  const bad=paint();if(!bad&&put().length===P.n){won=true;if(!used)S.best[S.mode]=Math.min(t,S.best[S.mode]??1e9);cheer(award(key,used));rank();if(Music.on())Music.chime();paint()}
+  else if(bad)say(`Those ${W.many} clash. They share a row, column or colour, or they touch.`);
+  else if(had||!$('msg').textContent||$('msg').textContent.startsWith('Those'))say(`${put().length} of ${P.n} ${W.many} placed.`);
+  save()}
+const PAY={daily:30,easy:10,medium:20,hard:40,expert:70},levelOf=x=>Math.floor((1+Math.sqrt(1+x*4/15))/2),rankOf=l=>W.ranks[Math.min(l-1,W.ranks.length-1)];
+function rank(){const l=levelOf(S.xp),a=15*l*(l-1),b=15*l*(l+1);$('lv').textContent=`Level ${l}: ${rankOf(l)}`;$('xp').textContent=`${b-S.xp} points to go`;$('bar').firstChild.style.width=(S.xp-a)/(b-a)*100+'%'}
+function award(k,hinted){if(S.done[k])return'';const p=PAY[k.split('-')[0]]/(hinted?2:1),was=levelOf(S.xp);S.done[k]=p;S.xp+=p;const l=levelOf(S.xp);return` +${p} points.${l>was?` Level ${l}! You’re now: ${rankOf(l)}.`:''}`}
+function cheer(gain=''){say(`${W.won} in ${clock(t)}${used?', with a hint':''}!${gain}`,S.mode==='daily'?'Play another':'Next puzzle',()=>{if(S.mode==='daily'){S.mode='medium'}else S.level[S.mode]=(S.level[S.mode]||1)+1;load();save()})}
+const tap=c=>change(()=>{cells[c]=(cells[c]+1)%3;anim=[c]});
+
+// Calm music made live, so it never loops. A tune = chords (MIDI notes), a scale for the melody, an instrument and a background sound.
+// len: seconds per chord, beats: melody steps in it, odds: chance of a note on each step, voice: [harmonic, loudness, ring time].
+const GLASS=[[1,1,3.8],[2,.28,2],[4.01,.07,.7]],FELT=[[1,1,2.8],[2,.32,1.5],[3,.1,.8]],THUMB=[[1,1,1.3],[2,.12,.5],[5.4,.1,.12]],TINE=[[1,1,1.9],[3,.2,.7],[6.2,.06,.25]],STAR=[[1,1,6],[2,.12,4]],
+TUNES={
+dream:{name:'Dream world',air:'wind',len:10,beats:10,odds:.52,voice:GLASS,ring:.06,pad:1,scale:[65,67,69,72,74,77,79,81,84,86],chords:{sherlock:[[41,53,57,60,64,67],[38,50,57,60,65,69],[46,53,57,62,65,72],[43,50,58,62,65,69],[41,53,60,64,67,69],[48,55,58,62,64,67]],animals:[[41,53,57,60,67,69],[46,53,58,62,65,69],[41,53,57,60,64,69],[48,55,60,62,64,67]]}},
+rain:{name:'Rainy window',air:'rain',len:9,beats:12,odds:.5,voice:FELT,ring:.1,pad:.7,arp:.06,scale:[60,62,64,67,69,72,74,76],chords:[[45,52,57,60,64],[41,53,57,60,64],[48,55,60,64,67],[43,55,59,62,67]]},
+fire:{name:'Fireside',air:'fire',len:8,beats:16,odds:.42,voice:THUMB,ring:.16,pad:.8,scale:[62,64,66,69,71,74,76,78,81],chords:[[38,50,57,62,66],[43,50,59,62,66],[47,54,57,62,66],[45,52,57,61,64]]},
+sea:{name:'Moonlit sea',air:'sea',len:13,beats:8,odds:.32,voice:GLASS,ring:.05,pad:1.15,scale:[64,66,68,71,73,76,78,80],chords:[[40,52,59,64,68],[45,52,57,64,68],[37,49,56,64,68],[42,54,57,61,68]]},
+box:{name:'Music box',air:'none',len:7.2,beats:12,odds:.4,voice:TINE,ring:.09,pad:.45,arp:.055,waltz:true,scale:[67,69,71,74,76,79,81,83,86],chords:[[43,59,62,67],[48,60,64,67],[45,60,64,69],[50,57,62,66],[43,59,62,67],[40,59,64,67],[48,60,64,67],[50,60,62,66]]},
+stars:{name:'Starlight',air:'none',len:16,beats:9,odds:.45,voice:STAR,ring:.035,pad:1.1,scale:[73,75,77,80,82,85,87,89],chords:[[37,49,56,61,65,67],[39,51,58,61,65,67],[42,49,58,61,65,68],[37,49,56,60,65,68]]}};
+const Music=(()=>{let c,vol,wet,dry,air,hiss,next=0,bar=0,timer,playing=false,walk=3,tune;
+  const hz=m=>440*2**((m-69)/12),level=()=>(S.vol/100)**2*2.4,rnd=(a,b)=>a+Math.random()*(b-a);
+  const loop=(buf,g,...fs)=>{const o=c.createBufferSource(),a=c.createGain();o.buffer=buf;o.loop=true;a.gain.value=g;let e=o;for(const[t,f]of fs){const q=c.createBiquadFilter();q.type=t;q.frequency.value=f;e.connect(q);e=q}e.connect(a).connect(air);o.start();return a.gain};
+  const sway=(p,f,d)=>{const o=c.createOscillator(),a=c.createGain();o.frequency.value=f;a.gain.value=d;o.connect(a).connect(p);o.start()};
+  function build(){c=new(window.AudioContext||window.webkitAudioContext)();next=bar=0;walk=3;vol=c.createGain();vol.gain.value=0;const lim=c.createDynamicsCompressor();vol.connect(lim).connect(c.destination);
+    dry=c.createGain();dry.gain.value=.55;dry.connect(vol);wet=c.createGain();air=c.createGain();air.connect(vol);
+    const n=c.sampleRate*5,ir=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k);let lp=0;for(let i=0;i<n;i++){lp+=(Math.random()*2-1-lp)*(.5-.42*i/n);d[i]=lp*(1-i/n)**2.6}}
+    const room=c.createConvolver();room.buffer=ir;wet.connect(room).connect(vol);
+    const echo=c.createDelay(2),fb=c.createGain();echo.delayTime.value=.94;fb.gain.value=.38;wet.connect(echo);echo.connect(fb).connect(echo);fb.connect(room);
+    const N=c.sampleRate*8,brown=c.createBuffer(1,N,c.sampleRate);hiss=c.createBuffer(1,N,c.sampleRate);const w=brown.getChannelData(0),h=hiss.getChannelData(0);let b=0;
+    for(let i=0;i<N;i++){const edge=Math.min(1,i/24e3,(N-i)/24e3),x=Math.random()*2-1;b=(b+.02*x)/1.02;w[i]=b*3*edge;h[i]=x}
+    if(tune.air==='wind')sway(loop(brown,.05,['lowpass',520]),.07,.025);
+    if(tune.air==='rain'){sway(loop(hiss,.016,['highpass',900],['lowpass',5200]),.05,.004);loop(brown,.05,['lowpass',400])}
+    if(tune.air==='fire')sway(loop(brown,.1,['lowpass',260]),.23,.03);
+    if(tune.air==='sea'){sway(loop(brown,.12,['lowpass',700]),.085,.09);sway(loop(hiss,.007,['bandpass',1500]),.085,.006)}}
+  function pad(m,t,len,g){const f=c.createBiquadFilter(),a=c.createGain(),p=c.createStereoPanner?.();f.type='lowpass';f.frequency.setValueAtTime(350,t);f.frequency.linearRampToValueAtTime(1100,t+len/2);f.frequency.linearRampToValueAtTime(350,t+len);
+    a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+4);a.gain.setValueAtTime(g,t+len-5);a.gain.linearRampToValueAtTime(0,t+len);
+    for(const d of[-5,5]){const o=c.createOscillator();o.type='triangle';o.frequency.value=hz(m);o.detune.value=d;o.connect(f);o.start(t);o.stop(t+len)}
+    f.connect(a);let end=a;if(p){p.pan.value=rnd(-.6,.6);a.connect(p);end=p}end.connect(dry);end.connect(wet)}
+  function bell(m,t,g,voice=tune.voice){voice.forEach(([k,v,d])=>{const o=c.createOscillator(),a=c.createGain();o.frequency.value=hz(m)*k;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g*v,t+.012);a.gain.exponentialRampToValueAtTime(1e-4,t+d);o.connect(a);a.connect(dry);a.connect(wet);o.start(t);o.stop(t+d+.05)})}
+  function tick(t,g,f,d){const o=c.createBufferSource(),q=c.createBiquadFilter(),a=c.createGain();o.buffer=hiss;q.type='bandpass';q.frequency.value=f;q.Q.value=2;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(1e-4,t+d);o.connect(q).connect(a).connect(air);o.start(t,rnd(0,7),d+.02)}
+  function plan(){while(next<c.currentTime+2){const u=tune,set=u.chords[S.theme]||u.chords,ch=set[bar++%set.length],step=u.len/u.beats;
+    ch.forEach((m,i)=>pad(m,next+i*.25,u.len+5,(i?.035:.075)*u.pad));
+    for(let b=0;b<u.beats;b++){const t=next+b*step+rnd(0,.03);
+      if(u.arp&&(u.waltz||b%2===0))bell(u.waltz?(b%3?ch[1+(b+(b/3|0))%(ch.length-1)]:ch[0]+12):ch[1+(b/2|0)%(ch.length-1)],t,u.arp*rnd(.7,1));
+      if((b||u.waltz)&&Math.random()<(u.waltz&&b%3===0?.85:u.odds)){walk=Math.max(0,Math.min(u.scale.length-1,walk+[-2,-1,-1,1,1,2][Math.random()*6|0]));bell(u.scale[walk],t,u.ring*rnd(.75,1.2))}}
+    if(u.air==='fire')for(let i=0;i<u.len*3;i++)tick(next+rnd(0,u.len),rnd(.02,.13)*Math.random(),rnd(900,4200),rnd(.01,.05));
+    if(u.air==='rain')for(let i=0;i<u.len*4;i++)tick(next+rnd(0,u.len),rnd(.01,.05),rnd(1800,5000),rnd(.01,.03));
+    next+=u.len}}
+  const glide=(v,s)=>{const g=vol.gain,t=c.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+s)};
+  const show=()=>{$('music').textContent=playing?'Pause music':'Play music';document.querySelectorAll('#tunes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===S.tune))};
+  const drop=()=>{if(!c)return;const old=c;clearInterval(timer);glide(0,.8);setTimeout(()=>old.close(),900);c=null};
+  return{on:()=>playing,show,
+    async play(){try{const want=TUNES[S.tune]||TUNES.dream;if(tune!==want){drop();tune=want}if(!c)build();const mine=c;playing=true;show();await c.resume();if(!playing||c!==mine)return;next=Math.max(next,c.currentTime+.1);clearInterval(timer);plan();timer=setInterval(plan,500);glide(level(),2)}catch{playing=false;show()}},
+    pause(){playing=false;show();clearInterval(timer);glide(0,.8);const mine=c;setTimeout(()=>{if(!playing&&c===mine)c.suspend()},900)},
+    level(){if(playing)glide(level(),.1)},
+    chime(){[0,2,4,7].forEach((k,i)=>bell(tune.scale[Math.min(k,tune.scale.length-1)],c.currentTime+.1+i*.28,.07,GLASS))},
+    hide(h){if(c&&playing)h?c.suspend():c.resume()},peek:()=>({c,vol})}})();
+$('tunes').innerHTML=Object.entries(TUNES).map(([k,v])=>`<button id="n-${k}" data-n="${k}">${v.name}</button>`).join('');
+$('tunes').onclick=e=>{const n=e.target.dataset.n;if(!n)return;S.tune=n;S.music=true;Music.play();save()};
+$('music').onclick=()=>{S.music=!Music.on();S.music?Music.play():Music.pause();save()};
+$('vol').oninput=e=>{S.vol=+e.target.value;Music.level();save()};
+document.addEventListener('visibilitychange',()=>Music.hide(document.hidden));
+// Browsers only allow sound after a tap, so music left on last time resumes at the first one.
+for(const ev of['click','keydown'])addEventListener(ev,e=>{if(S.music&&!Music.on()&&e.target!==$('music'))Music.play()});
+const units=['row','column','colour'],name=u=>u.t===2?`${W.A[P.look[u.i]][0].replace(/^(the )?/,'the ')} colour`:`${units[u.t]} ${u.i+1}`,list=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1],cap=s=>s[0].toUpperCase()+s.slice(1);
+function giveHint(){if(won)return;used=true;
+  const wrong=put().filter(c=>!P.sol.includes(c)),lost=P.sol.filter(c=>cells[c]===1);let text,go,look=[],out=[];
+  if(wrong.length){out=wrong;text=wrong.length>1?`These ${W.many} are in the wrong place.`:`This ${W.one} is in the wrong place.`;go=()=>wrong.forEach(c=>cells[c]=0)}
+  else if(lost.length){look=[lost[0]];text='This square shouldn’t be crossed out.';go=()=>{cells[lost[0]]=0}}
+  else{const s=nextStep(P.n,P.g,put(),openCells(P.n,P.g,put(),new Set(cells.flatMap((v,c)=>v===1?[c]:[]))));if(!s||s.dead||s.stuck)return;
+    look=s.look;out=s.out||[];const who=list(s.from.map(name));
+    if(s.place!=null){look=[s.place];text=`${cap(who)} has only one square left that isn’t blocked.`;go=()=>{cells[s.place]=2;anim=[s.place]}}
+    else{go=()=>out.forEach(c=>cells[c]=1);
+      if(s.squeeze)text=`${W.a} on a red square would block every open square in ${who}.`;
+      else{const to=[];for(let i=0;i<P.n;i++)if(s.mask>>i&1)to.push(name({t:s.into,i}));text=`${cap(who)} can only fit in ${list(to)}, so the red squares are out.`}}}
+  hint={look,out};say(text,'Do it',()=>change(go));paint();save()}
+
+// Tap cycles a square; dragging draws or rubs out crosses.
+let drag=null;const B=$('board'),at=e=>{const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('#board button');return el?+el.dataset.c:-1};
+B.addEventListener('pointerdown',e=>{if(e.button||won||drag)return;const c=at(e);if(c<0)return;drag={id:e.pointerId,c,on:false,was:[...cells],to:cells[c]===1?0:1};try{B.setPointerCapture(e.pointerId)}catch{}});
+B.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const c=at(e);if(c<0||c===drag.c&&!drag.on)return;
+  const mark=x=>{if(cells[x]===1-drag.to)cells[x]=drag.to};if(!drag.on){drag.on=true;hint=null;mark(drag.c)}mark(c);paint()});
+B.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(d.on){if(d.was.some((v,i)=>v!==cells[i])){past.push(d.was);change(()=>{},false)}}else tap(d.c)});
+B.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id){cells=drag.was;drag=null;paint()}});
+B.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)tap(+b.dataset.c)});
+B.addEventListener('keydown',e=>{const c=+e.target.dataset.c,n=P.n,k=e.key,to=k==='ArrowLeft'&&c%n?c-1:k==='ArrowRight'&&c%n<n-1?c+1:k==='ArrowUp'?c-n:k==='ArrowDown'?c+n:-1;if(!k.startsWith('Arrow'))return;e.preventDefault();if(B.children[to]){e.target.tabIndex=-1;B.children[to].tabIndex=0;B.children[to].focus()}});
+const undo=()=>{if(past.length&&!won){const p=past.pop();change(()=>{cells=p},false)}};
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo()}});
+$('undo').onclick=undo;$('hint').onclick=giveHint;
+$('reset').onclick=()=>{if(won){won=false;t=0;used=false;past=[];cells.fill(0);say('Fresh board. Have another go.');paint();save()}else change(()=>cells.fill(0))};
+$('modes').innerHTML=Object.entries(M).map(([k,v])=>`<button id="m-${k}" data-m="${k}">${v[0]}</button>`).join('');
+$('modes').onclick=e=>{const m=e.target.dataset.m;if(m){save();S.mode=m;back=0;load();save()}};
+const move=d=>{save();if(S.mode==='daily')back=Math.max(0,back-d);else S.level[S.mode]=Math.max(1,(S.level[S.mode]||1)+d);load();save()};
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+setInterval(()=>{if(!won&&P&&!document.hidden&&(past.length||t)){t++;$('time').textContent=clock(t);if(t%5===0)save()}},1000);
+const dress=()=>{W=T[S.theme]||T.sherlock;document.documentElement.dataset.cast=S.theme;$('title').textContent=W.title;document.querySelector('[data-w=one]').textContent=W.one;
+  $('cast').innerHTML=W.A.map((a,i)=>`<figure style="--c:${a[1]}">${draw(i)}<figcaption>${a[0].replace(/^the /,'')}</figcaption></figure>`).join('');
+  document.querySelectorAll('#themes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.theme))};
+$('themes').innerHTML=Object.entries(T).map(([k,v])=>`<button id="t-${k}" data-t="${k}">${v.label}</button>`).join('');
+$('themes').onclick=e=>{const k=e.target.dataset.t;if(!k||k===S.theme)return;save();const p=past;S.theme=k;dress();load();past=p;paint();rank();save()};
+const start=d=>{let o=d?.mode?d:null;if(!o)try{o=JSON.parse(localStorage.getItem('penpals'))}catch{}if(o&&M[o.mode])S={...S,...o};if(!T[S.theme])S.theme='sherlock';for(const[k,g]of Object.entries(S.games))if(g.won)award(k,g.used);$('vol').value=S.vol;if(!TUNES[S.tune])S.tune='dream';Music.show();dress();rank();load()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>{save();return S});hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
