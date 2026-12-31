@@ -24,6 +24,13 @@ button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:3px solid var(--go);outline-offset:2px}
 .top{display:flex;justify-content:space-between;align-items:end;gap:12px}
 .clock{text-align:right;font-variant-numeric:tabular-nums}.clock b{display:block;font:800 26px/1 Grandstander,cursive}
+#m-story{grid-column:1/-1}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}ol{margin:4px 0 0;padding-left:22px}ol li{padding:2px 0}
+[inert]{opacity:.45}#board[inert]{opacity:1}
+#scene{position:absolute;inset:0;border-radius:22px;overflow:hidden;background:#1d1230;color:#fff1d0;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer}
+#back,#back svg{position:absolute;inset:0;width:100%;height:100%}#who{position:relative;flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-end;margin-bottom:-6px}#who svg{height:92%;max-height:300px;aspect-ratio:1;animation:nod .3s ease-out}
+#talk{position:relative;background:#1d0c16;border-top:4px solid #f5b93a;padding:12px 16px 14px}#talk p{margin:2px 0 8px;font-size:17px;min-height:4.3em}#talk .tell{font-style:italic}#speaker{font:700 19px/1.2 Grandstander,cursive;color:#f5b93a}#speaker:empty{display:none}
+#scene button{color:#fff1d0;background:#5b2336}#scene #go{background:#f5b93a;color:#35173f;margin-left:auto}#picks:not(:empty){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#scene #picks button{background:var(--c);color:#35173f;padding:4px;font-size:14px}#picks svg{display:block;height:56px;margin:auto}
+@keyframes nod{from{transform:translateY(8%) scale(.96)}}
 #rank>div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:15px}#xp{white-space:nowrap}#rank b{font:700 18px/1.3 Grandstander,cursive}#bar{height:12px;border-radius:6px;background:var(--soft);overflow:hidden;margin-top:4px}#bar i{display:block;height:100%;border-radius:6px;background:var(--act,#c92f20);transition:width .6s}
 #tune{display:flex;align-items:center;gap:10px}#music{flex:none}#vol{flex:1;height:44px;margin:0;accent-color:var(--act,#c92f20);cursor:pointer}
 #tunes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#tunes button{padding:6px 4px;font-size:14px}
@@ -55,8 +62,8 @@ button:disabled{opacity:.4;cursor:default}
 ul{margin:0;padding-left:20px}h2{font:700 20px/1.2 Grandstander,cursive;margin:8px 0 4px}
 #themes{display:flex;gap:6px}#themes button{flex:1}#cast{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 6px;margin-top:12px}figure{margin:0;text-align:center}figure svg{display:block;width:100%;max-width:76px;margin:auto;padding:5px;border-radius:12px;background:var(--c)}figcaption{font-size:13px;line-height:1.2;margin-top:4px}
 @media(min-width:900px){h1{font-size:40px}
-main{grid-template-columns:320px minmax(0,1fr);grid-template-rows:repeat(7,auto) 1fr;column-gap:56px;padding:28px 32px;align-items:start}
-main>*{grid-column:1}.play{grid-column:2;grid-row:1/9;max-width:min(640px,calc(100dvh - 190px));min-width:420px}}
+main{grid-template-columns:320px minmax(0,1fr);grid-template-rows:repeat(8,auto) 1fr;column-gap:56px;padding:28px 32px;align-items:start}
+main>*{grid-column:1}.play{grid-column:2;grid-row:1/10;max-width:min(640px,calc(100dvh - 190px));min-width:420px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
 </style></head><body>
@@ -65,13 +72,15 @@ main>*{grid-column:1}.play{grid-column:2;grid-row:1/9;max-width:min(640px,calc(1
 <div id="rank"><div><b id="lv"></b><span id="xp"></span></div><div id="bar"><i></i></div></div>
 <div id="modes" role="group" aria-label="Difficulty"></div>
 <div class="level"><button id="prev" aria-label="Previous puzzle">‹</button><b id="name"></b><button id="next" aria-label="Next puzzle">›</button></div>
-<div class="play"><div id="crew" aria-hidden="true"></div><div id="frame"><div id="board" role="group" aria-label="Puzzle board"></div></div>
+<div class="play"><div id="crew" aria-hidden="true"></div><div id="frame"><div id="board" role="group" aria-label="Puzzle board"></div>
+<div id="scene" hidden><div id="back"></div><div id="who"></div><div id="talk" aria-live="polite"><b id="speaker"></b><p id="words"></p><div id="picks"></div><div class="row"><button id="skip">Skip</button><button id="go">Next</button></div></div></div></div>
 <div id="say"><p id="msg" role="status"></p><button id="act" hidden></button></div></div>
 <div class="tools"><button id="undo">Undo</button><button id="reset">Clear</button><button id="hint">Hint</button></div>
 <div id="tune"><button id="music">Play music</button><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" value="60"></div>
 <div id="tunes" role="group" aria-label="Choose music"></div>
-<div><h2>How to play</h2><ul><li>Put one <span data-w="one"></span> in every row, every column and every colour.</li><li>They can’t touch, not even at the corners.</li><li>Tap once for a cross, twice to place someone, a third time to clear.</li><li>Cross out blocked squares yourself. Drag to cross out many at once.</li></ul>
-<h2>Characters</h2><div id="themes" role="group" aria-label="Characters"></div><div id="cast"></div></div>
+<div id="notes" hidden><div class="row"><h2>Notebook</h2><button id="again">Replay scene</button></div><ol id="clues"></ol></div>
+<div><h2>How to play</h2><ul><li>Put one <span data-w="one"></span> in every row, every column and every colour.</li><li>They can’t touch, not even at the corners.</li><li>Tap once for a cross, twice to place someone, a third time to clear.</li><li>Cross out blocked squares yourself. Drag to cross out many at once.</li><li>No guessing needed. In Story, Starter and Easy, there’s always a row, column or colour with one free square left.</li></ul>
+<div id="dressing"><h2>Characters</h2><div id="themes" role="group" aria-label="Characters"></div><div id="cast"></div></div></div>
 </main>
 <script>
 /*ENGINE*/
@@ -166,27 +175,29 @@ const T={sherlock:{title:'Baker Street',label:'Sherlock',a:'A character',one:'ch
 let W=T.sherlock;
 const draw=i=>`<svg viewBox="-1 0 66 64" stroke="${K}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${W.A[i][2]}</svg>`;
 
-const M={daily:['Daily',8,2],starter:['Starter',5,1],easy:["Easy",6,-2],medium:['Medium',8,2],hard:['Hard',9,3],expert:['Expert',10,3]};
-let S={theme:'sherlock',mode:'starter',level:{},best:{},games:{},done:{},xp:0,music:false,tune:'dream',vol:60},back=0,P,cells,past=[],hint=null,t=0,won=false,used=false,anim=[],key='';
+const M={story:['Story: '+'The Night the Clocks Stopped',5,1],daily:['Daily',8,2],starter:['Starter',5,1],easy:["Easy",6,1],medium:['Medium',8,2],hard:['Hard',9,3],expert:['Expert',10,3]};
+let S={theme:'sherlock',mode:'story',seen:{},named:false,level:{},best:{},games:{},done:{},xp:0,music:false,tune:'dream',vol:60},back=0,P,cells,past=[],hint=null,t=0,won=false,used=false,anim=[],key='';
 const save=()=>{S.games[key]={cells,t,won,used};const ks=Object.keys(S.games);for(const k of ks.slice(0,Math.max(0,ks.length-60)))if(k!==key)delete S.games[k];try{localStorage.setItem('penpals',JSON.stringify(S))}catch{}};
 const day=()=>{const d=new Date;d.setHours(12,0,0,0);d.setDate(d.getDate()-back);return d};
 const clock=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`;
 const put=()=>cells.flatMap((v,c)=>v===2?[c]:[]);
 const say=(m,label,fn)=>{$('msg').textContent=m;$('act').hidden=!label;$('act').textContent=label||'';$('act').onclick=fn||null};
 
+const TIPS={starter:'Start with a colour that has just one square. Someone must go there.',medium:'If a colour’s free squares are all in one row or column, cross out the rest of that line.',hard:'If two colours fit only in the same two rows, no other colour can use those rows.'};
+TIPS.easy=TIPS.starter;TIPS.daily=TIPS.medium;TIPS.expert=TIPS.hard;
 function load(){
-  const m=S.mode,[title,n,want]=M[m],lv=S.level[m]||1,d=day();
-  const id=m==='daily'?`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`:lv;key=m+'-'+id;
-  P=make(n,key,want);P.look=shuffle([...A.keys()],rng('look'+key)).slice(0,n);
+  const m=S.mode,lv=S.level[m]||1,d=day(),tale=m==='story',[title,size,want]=M[m],n=tale?chap().n:size;cover(false);W=T[tale?'sherlock':S.theme];
+  const id=m==='daily'?`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`:lv;key=(m==='easy'?'easy2':m)+'-'+id;
+  P=make(n,key,want);P.look=shuffle([...A.keys()],rng('look'+key));if(tale){const must=chap().cast.map(who);P.look=shuffle([...must,...P.look.filter(i=>!must.includes(i))].slice(0,n),rng('seat'+key))}P.look=P.look.slice(0,n);
   const g=S.games[key]||{};cells=g.cells?.length===n*n?[...g.cells]:Array(n*n).fill(0);t=g.t||0;won=!!g.won;used=!!g.used;past=[];hint=null;
-  $('name').textContent=m==='daily'?d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}):`${title} puzzle ${lv}`;
-  $('prev').disabled=m!=='daily'&&lv<2;$('next').disabled=m==='daily'&&!back;
+  $('name').textContent=m==='daily'?d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}):tale?`Chapter ${lv}: ${chap().t}`:`${title} puzzle ${lv}`;
+  $('prev').disabled=m!=='daily'&&lv<2;$('next').disabled=m==='daily'?!back:tale&&lv>=openCh();
   document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
   $('board').style.gridTemplateRows=$('board').style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
   $('board').innerHTML=P.g.map((q,c)=>`<button data-c="${c}" tabindex="${c?-1:0}" style="--c:${A[P.look[q]][1]};--i:${c/n|0}" class="${c%n<n-1&&P.g[c+1]!==q?'r ':''}${P.g[c+n]!==undefined&&P.g[c+n]!==q?'b':''}"></button>`).join('');
   $('crew').innerHTML=P.look.map(draw).join('');
-  won?cheer():say(cells.some(Boolean)?'Welcome back. Carry on where you left off.':'Start with the smallest colour. Stuck? Hint explains the next step.');
-  paint()}
+  won?cheer():say(cells.some(Boolean)?'Welcome back. Carry on where you left off.':TIPS[m]||TIPS.starter);
+  paint();dress();if(tale)tell()}
 
 function paint(){
   const n=P.n,ps=put(),bad=new Set;ps.forEach(a=>ps.forEach(b=>{if(hits(n,P.g,a,b))bad.add(a)}));
@@ -202,14 +213,14 @@ function paint(){
   $('frame').classList.toggle('won',won);return bad.size}
 
 function change(fn,remember=true){if(won)return;if(remember)past.push([...cells]);fn();const had=hint;hint=null;
-  const bad=paint();if(!bad&&put().length===P.n){won=true;if(!used)S.best[S.mode]=Math.min(t,S.best[S.mode]??1e9);cheer(award(key,used));rank();if(Music.on())Music.chime();paint()}
+  const bad=paint();if(!bad&&put().length===P.n){won=true;if(!used)S.best[S.mode]=Math.min(t,S.best[S.mode]??1e9);cheer(award(key,used));rank();notes();$('next').disabled=S.mode==='daily'?!back:S.mode==='story'&&(S.level.story||1)>=openCh();if(Music.on())Music.chime();paint()}
   else if(bad)say(`Those ${W.many} clash. They share a row, column or colour, or they touch.`);
   else if(had||!$('msg').textContent||$('msg').textContent.startsWith('Those'))say(`${put().length} of ${P.n} ${W.many} placed.`);
   save()}
-const PAY={daily:30,starter:6,easy:10,medium:20,hard:40,expert:70},levelOf=x=>Math.floor((1+Math.sqrt(1+x*4/15))/2),rankOf=l=>W.ranks[Math.min(l-1,W.ranks.length-1)];
+const PAY={story:16,easy2:10,daily:30,starter:6,easy:10,medium:20,hard:40,expert:70},levelOf=x=>Math.floor((1+Math.sqrt(1+x*4/15))/2),rankOf=l=>W.ranks[Math.min(l-1,W.ranks.length-1)];
 function rank(){const l=levelOf(S.xp),a=15*l*(l-1),b=15*l*(l+1);$('lv').textContent=`Level ${l}: ${rankOf(l)}`;$('xp').textContent=`${b-S.xp} points to go`;$('bar').firstChild.style.width=(S.xp-a)/(b-a)*100+'%'}
 function award(k,hinted){if(S.done[k])return'';const p=PAY[k.split('-')[0]]/(hinted?2:1),was=levelOf(S.xp);S.done[k]=p;S.xp+=p;const l=levelOf(S.xp);return` +${p} points.${l>was?` Level ${l}! You’re now: ${rankOf(l)}.`:''}`}
-function cheer(gain=''){say(`${W.won} in ${clock(t)}${used?', with a hint':''}!${gain}`,S.mode==='daily'?'Play another':'Next puzzle',()=>{if(S.mode==='daily'){S.mode='medium'}else S.level[S.mode]=(S.level[S.mode]||1)+1;load();save()})}
+function cheer(gain=''){say(`${W.won} in ${clock(t)}${used?', with a hint':''}!${gain}`,S.mode==='story'?'See the clue':S.mode==='daily'?'Play another':'Next puzzle',()=>{if(S.mode==='story')return learn();if(S.mode==='daily'){S.mode='medium'}else S.level[S.mode]=(S.level[S.mode]||1)+1;load();save()})}
 const tap=c=>change(()=>{cells[c]=(cells[c]+1)%3;anim=[c]});
 
 // Calm music made live, so it never loops. A tune = chords (MIDI notes), a scale for the melody, an instrument and a background sound.
@@ -267,6 +278,67 @@ $('vol').oninput=e=>{S.vol=+e.target.value;Music.level();save()};
 document.addEventListener('visibilitychange',()=>Music.hide(document.hidden));
 // Browsers only allow sound after a tap, so music left on last time resumes at the first one.
 for(const ev of['click','keydown'])addEventListener(ev,e=>{if(S.music&&!Music.on()&&e.target!==$('music'))Music.play()});
+// Story mode. Lines are [speaker, words]; '' is the narrator. Each solved chapter adds its clue to the notebook.
+const CASE={title:'The Night the Clocks Stopped',chapters:[
+{t:'Nine o’clock',n:5,bg:'room',cast:['Holmes','Watson','Mrs Hudson'],goal:'Work out where everyone was standing when the clocks stopped.',
+ pre:[['','New Year’s Eve, London. Fog curls along Baker Street like a sleepy cat.'],['Mrs Hudson','Mr Holmes! The kitchen clock has stopped. And the hall clock. And yours!'],['Watson','My watch too. They all say nine o’clock exactly.'],['Holmes','Every clock in London, Watson. How wonderful. Somebody has stopped time itself.'],['Holmes','First, let us work out where everyone was. You there, new detective! Will you help?']],
+ post:[['Holmes','Splendid work. You have a tidy mind.'],['Watson','The Great Clock leads all the others. It only stops if someone takes its golden key.'],['Holmes','And if it isn’t back before midnight, the New Year can never begin.']],clue:'Someone took the golden key from the Great Clock at nine o’clock.'},
+{t:'The locked tower',n:5,bg:'tower',cast:['Lestrade','Holmes','Watson'],goal:'Place the watchers around the tower.',
+ pre:[['','The Great Clock stands silent. Snow has settled on its hands.'],['Lestrade','Impossible, Holmes! I guarded this door all evening with two constables.'],['Holmes','Then nobody used the door. Show me where each of you stood.']],
+ post:[['Lestrade','So nobody could have passed me. Ha! I told you.'],['Holmes','Look up, Inspector. That little window is open. A cat could squeeze in. Or somebody small.']],clue:'The thief climbed in through a tiny window, so they must be small. Lestrade was at the door all evening.'},
+{t:'A song at the opera',n:5,bg:'stage',cast:['Irene','Holmes','Watson'],goal:'Find everyone’s place in the theatre.',
+ pre:[['','Golden light spills from the opera house. Inside, the show has paused.'],['Irene','Sherlock. I wondered when you would come and accuse me.'],['Holmes','You are clever, light on your feet, and fond of shiny things.'],['Irene','All true! But check the seats, detective. See who was watching me.']],
+ post:[['Irene','Five hundred people heard me hold a high note at nine o’clock.'],['Watson','I’m afraid that’s a perfect alibi, Holmes.'],['Irene','Look for someone who wanted the night to last. I only wanted it to end. My feet hurt.']],clue:'Irene was singing on stage at nine. Five hundred people saw her.'},
+{t:'Crumbs in the snow',n:6,bg:'roof',cast:['Watson','Mary','Holmes'],goal:'Trace who walked past the tower window.',
+ pre:[['','Up on the roof, the whole city glows softly under the fog.'],['Mary','John, look. There are crumbs on the window ledge.'],['Watson','Mary and I were having supper together until ten. We saw nothing, I’m sorry to say.'],['Holmes','Then let us map the footprints instead.']],
+ post:[['Mary','Ginger biscuit! Still soft. It was baked today.'],['Holmes','A thief who stops for a biscuit. I like them already.']],clue:'There were fresh ginger biscuit crumbs on the ledge. Mary and Watson were at supper together.'},
+{t:'Mrs Hudson’s kitchen',n:6,bg:'room',cast:['Mrs Hudson','Holmes','Mycroft','Wiggins'],goal:'Work out who was sitting where at teatime.',
+ pre:[['','The kitchen at 221B smells of ginger and warm butter.'],['Mrs Hudson','Of course they’re mine, dear. Nobody else puts orange peel in.'],['Holmes','Who came to tea today, Mrs Hudson?'],['Mrs Hudson','Oh, half of London! Let me think who sat where...']],
+ post:[['Mrs Hudson','I gave a bag of biscuits to Mary, one to Mycroft, one to little Wiggins...'],['Mrs Hudson','...and one to that Professor. He looked so thin.'],['Watson','You gave biscuits to MORIARTY?']],clue:'Mary, Mycroft, Wiggins and Moriarty each went home with ginger biscuits.'},
+{t:'The Hound’s opinion',n:6,bg:'street',cast:['the Hound','Holmes','Watson'],goal:'Follow the scent through the fog.',
+ pre:[['','Two green eyes shine in the fog. Something huge pads closer.'],['Watson','Holmes! It’s the Hound of the Baskervilles!'],['Holmes','He lives with us now, Watson. Do try to keep up. Here, boy. Smell the ledge.'],['the Hound','Sniff. Sniff sniff.']],
+ post:[['the Hound','Woof!'],['Watson','His tail is wagging. He knows this person. He LIKES this person.'],['Holmes','Interesting. He growls at the Professor every single time.']],clue:'The Hound wagged his tail at the thief’s scent. He always growls at Moriarty.'},
+{t:'The Professor confesses',n:6,bg:'tower',cast:['Moriarty','Holmes','Lestrade'],goal:'Catch the Professor before he slips away.',
+ pre:[['','A tall hat moves behind the clock face.'],['Moriarty','Good evening, Holmes. Yes, yes. I came to steal the golden key.'],['Lestrade','Aha! Arrest him!'],['Moriarty','But I was too LATE. Do you know how embarrassing that is?']],
+ post:[['Moriarty','The key was already gone. I heard someone on the roof, whistling a street tune.'],['Holmes','Whistling? You’re certain?'],['Moriarty','Cheerfully. It was very annoying.']],clue:'Moriarty arrived too late. He heard the thief whistling a street tune on the roof.'},
+{t:'The silent club',n:7,bg:'room',cast:['Mycroft','Holmes','Watson'],goal:'Find each member’s chair without making a sound.',
+ pre:[['','At the Diogenes Club, nobody may speak. It is Mycroft’s favourite place on Earth.'],['Mycroft','Shh.'],['Holmes','Brother, where were you at nine?'],['Mycroft','Shh. In my chair. Asleep. Check the seating plan, quietly.']],
+ post:[['Mycroft','You see? I haven’t moved since Tuesday.'],['Watson','He could never fit through that window anyway.'],['Mycroft','I heard that. One more thing, Sherlock. This was under the tower door. A child’s handwriting.'],['','“Please dont let it be tomorow yet.”']],clue:'Mycroft was asleep at his club. A note in a child’s handwriting says: “Please dont let it be tomorow yet.”'},
+{t:'Across the rooftops',n:7,bg:'roof',cast:['Wiggins','Holmes','Watson','the Hound'],goal:'Follow Wiggins safely across the rooftops.',
+ pre:[['Holmes','Wiggins. Of course. Small, quick, loved by dogs, and always whistling.'],['Watson','But why would he do it? He’s the best of our street helpers.'],['Holmes','Let’s ask him. Gently, Watson. The roofs are icy.']],
+ post:[['Wiggins','I’m sorry, Mr Holmes. I didn’t mean any harm.'],['Wiggins','It was the best day ever. Tea, and biscuits, and everyone laughing.'],['Wiggins','Tomorrow I go back to sleeping under the bridge. So I thought, what if there’s no tomorrow?'],['','For once, Sherlock Holmes has nothing clever to say.']],clue:'Wiggins took the key because he didn’t want his best day to end.'},
+{t:'Midnight',n:7,bg:'tower',cast:['Holmes','Wiggins','Watson','Mrs Hudson','the Hound'],goal:'Get everyone to their places before midnight.',
+ pre:[['Mrs Hudson','Under a BRIDGE? In this weather? Certainly not.'],['Holmes','We have a key to put back, and one minute to do it. Everyone to your places!'],['Wiggins','Can I be the one who turns it?'],['Holmes','I was hoping you would ask.']],
+ post:[['','Click. The golden key turns. All over London, the clocks breathe in...'],['','BONG. Midnight. Snow turns gold in the light of the fireworks.','end'],['Mrs Hudson','There’s a small room at the top of 221B. It needs somebody in it.','end'],['Holmes','And I need an assistant. Here is another key, Wiggins. This one is yours to keep.','end'],['Wiggins','It’s tomorrow. And it’s still good!','end'],['','THE END. Thank you, detective. Baker Street will always leave a light on for you.','end']],clue:'Wiggins has a new key now. It opens the front door of 221B.'}],
+ask:'Holmes turns to you. “You have every clue, detective. Who took the golden key?”',
+suspects:{Moriarty:'“Me? The Hound growls at me. He wagged his tail at the thief!”',Irene:'“Darling, I was on stage at nine. Five hundred people heard me.”',Mycroft:'“Shh. I was asleep. And do I look as if I fit through tiny windows?”',Mary:'“John and I were at supper until ten, remember?”',Lestrade:'“I was guarding the door! Two constables were with me!”',Wiggins:''}};
+const roofs='<path d="M0 400V270h40v-30h14v30h46l34-34 34 34v-50h12v50h50v-90l20-50 20 50v90h44v-34h12v34h40l28-28 26 28v130z" fill="#1d1230"/>',stars=Array.from({length:26},(_,i)=>`<circle cx="${i*83%400}" cy="${i*47%170}" r="${1+i%3*.5}" fill="#fff" opacity="${.35+i%4*.15}"/>`).join('');
+const fog='<ellipse cx="90" cy="300" rx="190" ry="26" fill="#cfc3ee" opacity=".22"/><ellipse cx="320" cy="335" rx="210" ry="32" fill="#cfc3ee" opacity=".2"/>';
+const sky=(a,b)=>`<defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="400" fill="url(#sk)"/>`;
+const dial=(h,glow)=>`<circle cx="200" cy="130" r="126" fill="#c9952f"/><circle cx="200" cy="130" r="112" fill="${glow}"/>${Array.from({length:12},(_,i)=>`<path d="M200 28v14" stroke="#35173f" stroke-width="6" transform="rotate(${i*30} 200 130)"/>`).join('')}<path d="M200 130V44" stroke="#35173f" stroke-width="7" stroke-linecap="round"/><path d="M200 130V76" stroke="#35173f" stroke-width="11" stroke-linecap="round" transform="rotate(${h*30} 200 130)"/>`;
+const BG={street:sky('#2a1c52','#8a6aa8')+stars+'<circle cx="312" cy="70" r="34" fill="#fff3c9"/>'+roofs+'<path d="M52 400V190h8v210z" fill="#120a20"/><circle cx="56" cy="180" r="44" fill="#ffd46b" opacity=".25"/><path d="M44 192l4-30h16l4 30z" fill="#ffd46b"/>'+fog,
+ roof:sky('#1c1c50','#6d5fae')+stars+'<circle cx="84" cy="74" r="38" fill="#fff3c9"/><g transform="translate(0 40)">'+roofs+'</g><path d="M300 400V200h56v200z" fill="#5a2a3c"/><path d="M292 190h72v18h-72z" fill="#7a3c50"/><path d="M328 186q-26-28 2-52t-4-56" fill="none" stroke="#d9d0f0" stroke-width="16" stroke-linecap="round" opacity=".35"/>'+fog,
+ room:'<rect width="400" height="400" fill="#6b2b45"/>'+Array.from({length:10},(_,i)=>`<path d="M${i*44} 0h14v400h-14z" fill="#7a3550"/>`).join('')+'<path d="M36 40h110v150H36z" fill="#c9952f"/><path d="M46 50h90v130H46z" fill="#2a2560"/><circle cx="108" cy="84" r="16" fill="#fff3c9"/><path d="M89 50h5v130h-5zM46 112h90v5H46z" fill="#c9952f"/><path d="M250 190h140v210H250z" fill="#4a2030"/><path d="M240 178h160v18H240z" fill="#8a4a3a"/><path d="M276 400v-130q44-46 88 0v130z" fill="#1d0c16"/><path d="M292 400q-8-60 28-100q34 44 28 100z" fill="#ff8a2a"/><path d="M306 400q-4-36 14-62q18 28 14 62z" fill="#ffd84d"/><circle cx="320" cy="146" r="31" fill="#c9952f"/><circle cx="320" cy="146" r="24" fill="#fff3d9"/><path d="M320 146v-17M320 146h-13" stroke="#35173f" stroke-width="4" stroke-linecap="round"/>',
+ stage:'<rect width="400" height="400" fill="#f0b64a"/><path d="M200 0L60 400H340z" fill="#ffe7a3"/><path d="M0 0H130Q120 220 40 400H0zM400 0H270Q280 220 360 400H400z" fill="#a81f38"/><path d="M34 0Q34 210 8 400M74 0Q70 220 26 400M366 0Q366 210 392 400M326 0Q330 220 374 400" fill="none" stroke="#7c1229" stroke-width="9"/><path d="M0 0H400V44Q350 84 300 44Q250 84 200 44Q150 84 100 44Q50 84 0 44z" fill="#c42a45"/>',
+ tower:'<rect width="400" height="400" fill="#3a2748"/><path d="M0 0h34v400H0zM366 0h34v400h-34zM0 290h400v26H0z" fill="#291a35"/>'+dial(9,'#fff0c4'),
+ end:sky('#241a5c','#d77a8c')+stars+dial(0,'#fff8dc')+[[60,80,'#ffd84d'],[345,70,'#ff9cc2'],[330,250,'#86e0d0'],[60,250,'#ffb35c']].map(([x,y,f])=>Array.from({length:12},(_,i)=>`<path d="M${x} ${y-14}v-28" stroke="${f}" stroke-width="5" stroke-linecap="round" transform="rotate(${i*30} ${x} ${y})"/>`).join('')).join('')};
+const who=n=>C.findIndex(a=>a[0]===n),face1=n=>`<svg viewBox="-1 0 66 64" stroke="${K}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${C[who(n)][2]}</svg>`;
+const openCh=()=>{let c=1;while(c<CASE.chapters.length&&S.done['story-'+c])c++;return c},chap=()=>CASE.chapters[(S.level.story||1)-1];
+const cover=on=>{if(on)say('');$('scene').hidden=!on;$('board').inert=on;document.querySelector('.tools').inert=on};
+function scene(lines,bg,then){let i=-1;const step=()=>{if(++i>=lines.length){cover(false);then();return}
+    const[n,words,alt]=lines[i];$('back').innerHTML=`<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${BG[alt||bg]}</svg>`;
+    $('who').innerHTML=n?face1(n):'';$('speaker').textContent=n.replace(/^the /,'The ');$('words').textContent=words;$('words').className=n?'':'tell';$('picks').innerHTML='';$('skip').hidden=i===lines.length-1;$('go').hidden=false;$('go').textContent=i===lines.length-1?'Continue':'Next'};
+  cover(true);$('scene').onclick=step;$('skip').onclick=e=>{e.stopPropagation();i=lines.length-1;step()};step();$('go').focus({preventScroll:true})}
+function accuse(then){cover(true);$('scene').onclick=null;$('back').innerHTML=`<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${BG.street}</svg>`;$('who').innerHTML='';$('speaker').textContent='';$('words').className='tell';$('words').textContent=CASE.ask;$('skip').hidden=$('go').hidden=true;
+  $('picks').innerHTML=Object.keys(CASE.suspects).map(n=>`<button id="s-${n}" data-s="${n}" style="--c:${C[who(n)][1]}">${face1(n)}${n}</button>`).join('');
+  $('picks').onclick=e=>{const b=e.target.closest('button');if(!b)return;const no=CASE.suspects[b.dataset.s];if(no){$('words').textContent=no+' Check the notebook below and try again.';b.disabled=true}else{S.named=true;save();cover(false);then()}}}
+const toCh=n=>{S.level.story=n;load();save()};
+function learn(){const n=S.level.story||1,c=chap();scene(c.post,c.bg,()=>{if(n===CASE.chapters.length){notes();say('Case closed! There are plenty more puzzles to play.','Daily puzzle',()=>pick('daily'))}else toCh(n+1)})}
+function notes(){const on=S.mode==='story';$('notes').hidden=!on;$('dressing').hidden=on;if(!on)return;const got=CASE.chapters.filter((c,i)=>S.done['story-'+(i+1)]);
+  $('clues').innerHTML=got.map(c=>`<li>${c.clue}</li>`).join('')||'<li>No clues yet. Solve the first chapter to find one.</li>'}
+function tell(){const n=S.level.story||1,c=chap(),ready=()=>say(c.goal);notes();if(won)return;
+  const intro=()=>{if(S.seen[n])return ready();scene(c.pre,c.bg,()=>{S.seen[n]=1;save();ready()})};
+  n===9&&!S.named?accuse(intro):intro()}
 const units=['row','column','colour'],name=u=>u.t===2?`${W.A[P.look[u.i]][0].replace(/^(the )?/,'the ')} colour`:`${units[u.t]} ${u.i+1}`,list=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1],cap=s=>s[0].toUpperCase()+s.slice(1);
 function giveHint(){if(won)return;used=true;
   const wrong=put().filter(c=>!P.sol.includes(c)),lost=P.sol.filter(c=>cells[c]===1);let text,go,look=[],out=[];
@@ -294,16 +366,18 @@ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.prevent
 $('undo').onclick=undo;$('hint').onclick=giveHint;
 $('reset').onclick=()=>{if(won){won=false;t=0;used=false;past=[];cells.fill(0);say('Fresh board. Have another go.');paint();save()}else change(()=>cells.fill(0))};
 $('modes').innerHTML=Object.entries(M).map(([k,v])=>`<button id="m-${k}" data-m="${k}">${v[0]}</button>`).join('');
-$('modes').onclick=e=>{const m=e.target.dataset.m;if(m){save();S.mode=m;back=0;load();save()}};
+const pick=m=>{save();S.mode=m;back=0;load();rank();save()};
+$('modes').onclick=e=>{const m=e.target.dataset.m;if(m)pick(m)};
+$('again').onclick=()=>{const c=chap();scene(c.pre,c.bg,()=>won?cheer():say(c.goal))};
 const move=d=>{save();if(S.mode==='daily')back=Math.max(0,back-d);else S.level[S.mode]=Math.max(1,(S.level[S.mode]||1)+d);load();save()};
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
-setInterval(()=>{if(!won&&P&&!document.hidden&&(past.length||t)){t++;$('time').textContent=clock(t);if(t%5===0)save()}},1000);
-const dress=()=>{W=T[S.theme]||T.sherlock;document.documentElement.dataset.cast=S.theme;$('title').textContent=W.title;document.querySelector('[data-w=one]').textContent=W.one;
+setInterval(()=>{if(!won&&P&&$('scene').hidden&&!document.hidden&&(past.length||t)){t++;$('time').textContent=clock(t);if(t%5===0)save()}},1000);
+const dress=()=>{const look=S.mode==='story'?'sherlock':S.theme;W=T[look];notes();document.documentElement.dataset.cast=look;$('title').textContent=W.title;document.querySelector('[data-w=one]').textContent=W.one;
   $('cast').innerHTML=W.A.map((a,i)=>`<figure style="--c:${a[1]}">${draw(i)}<figcaption>${a[0].replace(/^the /,'')}</figcaption></figure>`).join('');
   document.querySelectorAll('#themes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.theme))};
 $('themes').innerHTML=Object.entries(T).map(([k,v])=>`<button id="t-${k}" data-t="${k}">${v.label}</button>`).join('');
-$('themes').onclick=e=>{const k=e.target.dataset.t;if(!k||k===S.theme)return;save();const p=past;S.theme=k;dress();load();past=p;paint();rank();save()};
-const start=d=>{let o=d?.mode?d:null;if(!o)try{o=JSON.parse(localStorage.getItem('penpals'))}catch{}if(o&&M[o.mode])S={...S,...o};if(!T[S.theme])S.theme='sherlock';for(const[k,g]of Object.entries(S.games))if(g.won)award(k,g.used);$('vol').value=S.vol;if(!TUNES[S.tune])S.tune='dream';Music.show();dress();rank();load()};
+$('themes').onclick=e=>{const k=e.target.dataset.t;if(!k||k===S.theme)return;save();const p=past;S.theme=k;load();past=p;paint();rank();save()};
+const start=d=>{let o=d?.mode?d:null;if(!o)try{o=JSON.parse(localStorage.getItem('penpals'))}catch{}if(o&&M[o.mode])S={...S,...o};if(!T[S.theme])S.theme='sherlock';for(const[k,g]of Object.entries(S.games))if(g.won)award(k,g.used);$('vol').value=S.vol;if(!TUNES[S.tune])S.tune='dream';Music.show();W=T[S.mode==='story'?'sherlock':S.theme];rank();load()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>{save();return S});hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script></body></html>
