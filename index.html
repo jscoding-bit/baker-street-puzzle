@@ -34,6 +34,9 @@ dialog{width:min(560px,calc(100% - 24px));max-height:88dvh;overflow:auto;border:
 #modes,#chapters{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;margin-top:14px}#modes button,#chapters button{text-align:left;padding:10px 16px!important;font-size:18px!important}#modes small,#chapters small{display:block;font:600 14px/1.35 Nunito,system-ui,sans-serif;margin-top:3px}
 .tick{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.tick input{width:24px;height:24px;accent-color:var(--act,#c92f20)}#tunes{margin-top:10px}#clues{margin:14px 0}#levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}#levels button{min-height:56px;padding:4px;font:700 20px/1 Grandstander,cursive}#levels .done{background:var(--act,#c92f20);color:var(--acti,#fff)}#levels .now{background:var(--ink);color:var(--bg)}.lock{width:20px;height:20px;vertical-align:-3px;margin-inline-end:6px}#levels .lock{display:block;margin:4px auto 0;width:16px;height:16px}#lnote,#rnote{margin:8px 0}dialog button:disabled{opacity:.62}#ver{font-size:13px;margin:18px 0 0}#wipe.sure{background:#c92f20;color:#fff}
 #talk #rank{display:none}.title #talk #rank{display:block;max-width:420px;margin:0 auto 16px}#scene #bar{background:#3d2138}#scene #bar i{background:#f5b93a}.title #picks{max-width:420px;margin:auto}
+#board .ob::after{content:"";position:absolute;right:4%;bottom:4%;width:44%;height:44%;background:var(--o) center/contain no-repeat;pointer-events:none}#board .ob.x::before{inset:12% 52% 52% 12%}
+#board.told button{filter:brightness(.5)}#board.told .spot{filter:none;z-index:2;animation:glow 1s ease-in-out infinite alternate}@keyframes glow{from{box-shadow:0 0 0 3px #f5b93a}to{box-shadow:0 0 0 7px #ffe27a}}
+#legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:16px;font-size:14px}#legend:empty{display:none}#legend span{display:flex;align-items:center;gap:5px}#legend svg,#msg svg{width:26px;height:26px;padding:2px;background:#fff1d0;border-radius:7px;flex:none}#msg svg{width:34px;height:34px;float:left;margin:2px 10px 0 0}
 #fx{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);pointer-events:none}
 #scene{position:fixed;inset:0;z-index:9;background:#120a18;color:#fff1d0;display:flex;flex-direction:column;align-items:center;cursor:pointer;animation:fade .6s;outline:0;overflow:hidden auto}
 #stage{position:relative;width:min(100%,100dvh);flex:0 1 min(62dvh,125vw);min-height:180px;overflow:hidden}#back,#air{position:absolute;inset:0;width:100%;height:100%}#back svg{width:100%;height:100%;animation:drift 26s ease-in-out infinite alternate;transform-origin:50% 30%}
@@ -83,6 +86,7 @@ ul{margin:0;padding-left:20px}h2{font:700 20px/1.2 Grandstander,cursive;margin:8
 <div class="top"><button id="home">‹ Back</button><h1 id="name"></h1><button id="gear">Options</button></div>
 <div class="level"><button id="prev" aria-label="Previous puzzle">‹</button><div class="clock"><b id="time">0:00</b><span id="best"></span></div><button id="next" aria-label="Next puzzle">›</button></div>
 <div class="play"><div id="crew" aria-hidden="true"></div><div id="frame"><div id="board" role="group" aria-label="Puzzle board"></div><canvas id="fx"></canvas></div>
+<div id="legend" aria-hidden="true"></div>
 <div id="say"><p id="msg" role="status"></p><button id="act" hidden></button></div></div>
 <div class="tools"><button id="undo">Undo</button><button id="reset">Clear</button><button id="hint">Hint</button></div>
 <button id="book" hidden>Notebook</button>
@@ -100,7 +104,7 @@ ul{margin:0;padding-left:20px}h2{font:700 20px/1.2 Grandstander,cursive;margin:8
 <h3>How to play</h3><ul><li>Put one <span data-w="one"></span> in every row, every column and every colour.</li><li>They can’t touch, not even at the corners.</li><li>Tap once for a cross, twice to place someone, a third time to clear.</li><li>Drag to cross out many squares at once.</li><li>No guessing needed. In Story, Starter and Easy, there’s always a row, column or colour with one free square left.</li></ul>
 <h3>Characters in puzzles</h3><div id="themes" role="group" aria-label="Characters"></div><div id="cast"></div>
 <h3>Start over</h3><p id="rnote">This clears your levels, points, chapters and best times on this device. Your music and other options stay.</p><div class="row" id="rrow"><button id="wipe">Reset my progress</button><button id="keep" hidden>Keep it</button></div>
-<p id="ver">Version 8</p></dialog>
+<p id="ver">Version 9</p></dialog>
 <script>
 /*ENGINE*/
 // Each puzzle comes from its seed, so a level or a day is the same board for everyone.
@@ -195,12 +199,12 @@ let W=T.sherlock;
 const draw=i=>`<svg viewBox="-1 0 66 64" stroke="${K}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${W.A[i][2]}</svg>`;
 
 const M={story:['Story: '+'The Night the Clocks Stopped',5,1],daily:['Daily',8,2],starter:['Starter',5,1],easy:["Easy",6,1],medium:['Medium',8,2],hard:['Hard',9,3],expert:['Expert',10,3]};
-let S={theme:'sherlock',mode:'story',seen:{},named:false,level:{},best:{},games:{},done:{},xp:0,music:true,tune:'dream',vol:60},back=0,P,cells,past=[],hint=null,t=0,won=false,used=false,anim=[],key='';
+let S={theme:'sherlock',mode:'story',seen:{},found:{},named:false,level:{},best:{},games:{},done:{},xp:0,music:true,tune:'dream',vol:60},back=0,P,cells,past=[],hint=null,t=0,won=false,used=false,anim=[],key='';
 const save=()=>{if(key)S.games[key]={cells,t,won,used};const ks=Object.keys(S.games);for(const k of ks.slice(0,Math.max(0,ks.length-60)))if(k!==key)delete S.games[k];try{localStorage.setItem('penpals',JSON.stringify(S))}catch{}};
 const day=()=>{const d=new Date;d.setHours(12,0,0,0);d.setDate(d.getDate()-back);return d};
 const clock=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`;
 const put=()=>cells.flatMap((v,c)=>v===2?[c]:[]);
-const say=(m,label,fn)=>{$('msg').textContent=m;$('act').hidden=!label;$('act').textContent=label||'';$('act').onclick=fn||null};
+const say=(m,label,fn,pic)=>{$('msg').textContent=m;if(pic)$('msg').insertAdjacentHTML('afterbegin',thing(pic));$('act').hidden=!label;$('act').textContent=label||'';$('act').onclick=fn||null};
 
 const TIPS={starter:'Start with a colour that has just one square. Someone must go there.',medium:'If a colour’s free squares are all in one row or column, cross out the rest of that line.',hard:'If two colours fit only in the same two rows, no other colour can use those rows.'};
 TIPS.easy=TIPS.starter;TIPS.daily=TIPS.medium;TIPS.expert=TIPS.hard;
@@ -215,6 +219,7 @@ function load(){try{if(ready2&&location.hash!=='#play')location.hash='play'}catc
   $('board').style.gridTemplateRows=$('board').style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
   $('board').innerHTML=P.g.map((q,c)=>`<button data-c="${c}" tabindex="${c?-1:0}" style="--c:${A[P.look[q]][1]};--i:${c/n|0}" class="${c%n<n-1&&P.g[c+1]!==q?'r ':''}${P.g[c+n]!==undefined&&P.g[c+n]!==q?'b':''}"></button>`).join('');
   $('crew').innerHTML=P.look.map(draw).join('');
+  lay();asking=false;$('board').classList.remove('told');
   won?cheer():say(cells.some(Boolean)?'Welcome back. Carry on where you left off.':TIPS[m]||TIPS.starter);
   paint();dress();if(tale)tell()}
 
@@ -225,21 +230,21 @@ function paint(){
     if((v===2)!==!!el.firstChild)el.innerHTML=v===2?draw(P.look[P.g[c]]):'';
     el.classList.toggle('x',v===1);el.classList.toggle('bad',bad.has(c));el.classList.toggle('pop',anim.includes(c)&&v===2);
     el.classList.toggle('look',!!hint?.look.includes(c));el.classList.toggle('out',!!hint?.out.includes(c));
-    el.setAttribute('aria-label',`Row ${(c/n|0)+1}, column ${c%n+1}, ${a} colour, ${v===2?a+(bad.has(c)?', clashes':''):v===1?'crossed out':'empty'}`)});
+    el.setAttribute('aria-label',`Row ${(c/n|0)+1}, column ${c%n+1}, ${a} colour, ${v===2?a+(bad.has(c)?', clashes':''):v===1?'crossed out':'empty'}${P.at?.[c]?', '+THING[P.at[c]][0]:''}`)});
   anim=[];[...$('crew').children].forEach((s,i)=>s.classList.toggle('in',ps.some(p=>P.g[p]===i)));
   $('undo').disabled=won||!past.length;$('reset').disabled=!cells.some(Boolean);$('hint').disabled=won;
   $('time').textContent=clock(t);$('best').textContent=S.best[S.mode]!=null?'Best '+clock(S.best[S.mode]):'';
   $('frame').classList.toggle('won',won);return bad.size}
 
 function change(fn,remember=true){if(won)return;if(remember)past.push([...cells]);fn();const had=hint;hint=null;
-  const bad=paint();if(!bad&&put().length===P.n){won=true;if(!used)S.best[S.mode]=Math.min(t,S.best[S.mode]??1e9);cheer(award(key,used));rank();notes();sparks(0,true);if(S.mode==='story'){const k=key;setTimeout(()=>{if(key===k&&won&&$('scene').hidden&&!document.querySelector('dialog[open]'))learn()},2800)}$('next').disabled=S.mode==='daily'?!back:!canLv(S.mode,(S.level[S.mode]||1)+1);if(Music.on())Music.chime();paint()}
+  const bad=paint();if(!bad&&put().length===P.n){won=true;if(!used)S.best[S.mode]=Math.min(t,S.best[S.mode]??1e9);cheer(award(key,used));rank();notes();sparks(0,true);$('next').disabled=S.mode==='daily'?!back:!canLv(S.mode,(S.level[S.mode]||1)+1);if(Music.on())Music.chime();paint()}
   else if(bad)say(`Those ${W.many} clash. They share a row, column or colour, or they touch.`);
   else if(had||!$('msg').textContent||$('msg').textContent.startsWith('Those'))say(`${put().length} of ${P.n} ${W.many} placed.`);
   save()}
 const PAY={story:16,easy2:10,daily:30,starter:6,easy:10,medium:20,hard:40,expert:70},levelOf=x=>Math.floor((1+Math.sqrt(1+x*4/15))/2),rankOf=l=>W.ranks[Math.min(l-1,W.ranks.length-1)];
 function rank(){const l=levelOf(S.xp),a=15*l*(l-1),b=15*l*(l+1);$('lv').textContent=`Level ${l}: ${rankOf(l)}`;$('xp').textContent=`${b-S.xp} points to go`;$('bar').firstChild.style.width=(S.xp-a)/(b-a)*100+'%'}
 function award(k,hinted){if(S.done[k])return'';const p=PAY[k.split('-')[0]]/(hinted?2:1),was=levelOf(S.xp);S.done[k]=p;S.xp+=p;const l=levelOf(S.xp);return` +${p} points.${l>was?` Level ${l}! You’re now: ${rankOf(l)}.`:''}`}
-function cheer(gain=''){say(`${W.won} in ${clock(t)}${used?', with a hint':''}!${gain}`,S.mode==='story'?'What happens next':S.mode==='daily'?'Start page':'Next puzzle',()=>{if(S.mode==='story')return learn();if(S.mode==='daily')return goHome();S.level[S.mode]=(S.level[S.mode]||1)+1;load();save()})}
+function cheer(gain=''){if(S.mode==='story'&&!S.found[S.level.story||1])return question(gain);say(`${W.won} in ${clock(t)}${used?', with a hint':''}!${gain}`,S.mode==='story'?'What happens next':S.mode==='daily'?'Start page':'Next puzzle',()=>{if(S.mode==='story')return learn();if(S.mode==='daily')return goHome();S.level[S.mode]=(S.level[S.mode]||1)+1;load();save()})}
 const auto=c=>{if(!S.autox)return;const ps=put();cells.forEach((v,d)=>{if(!hits(P.n,P.g,c,d))return;if(cells[c]===2){if(!v)cells[d]=1}else if(v===1&&!ps.some(p=>hits(P.n,P.g,p,d)))cells[d]=0})};
 const tap=c=>change(()=>{cells[c]=(cells[c]+1)%3;anim=[c];if(cells[c]!==1)auto(c);if(cells[c]===2){sparks(c);Music.tap(put().length)}});
 
@@ -303,38 +308,69 @@ document.addEventListener('visibilitychange',()=>Music.hide(document.hidden));
 for(const ev of['click','keydown'])addEventListener(ev,e=>{if(S.music&&!Music.on()&&!e.target.closest?.('#music,#tunes'))Music.play()});
 // Story mode. Lines are [speaker, words]; '' is the narrator. Each solved chapter adds its clue to the notebook.
 const CASE={title:'The Night the Clocks Stopped',chapters:[
-{t:'Nine o’clock',n:5,bg:'room',cast:['Holmes','Watson','Mrs Hudson'],goal:'Work out where everyone was standing when the clocks stopped.',
- pre:[['','New Year’s Eve, London. Fog curls along Baker Street like a sleepy cat.'],['Mrs Hudson','Mr Holmes! The kitchen clock has stopped. And the hall clock. And yours!'],['Watson','My watch too. They all say nine o’clock exactly.'],['Holmes','Every clock in London, Watson. How wonderful. Somebody has stopped time itself.'],['Holmes','First, let us work out where everyone was. You there, new detective! Will you help?']],
- post:[['Holmes','Splendid work. You have a tidy mind.'],['Watson','The Great Clock leads all the others. It only stops if someone takes its golden key.'],['Holmes','And if it isn’t back before midnight, the New Year can never begin.']],clue:'Someone took the golden key from the Great Clock at nine o’clock.'},
-{t:'The locked tower',n:5,bg:'tower',cast:['Lestrade','Holmes','Watson'],goal:'Place the watchers around the tower.',
- pre:[['','The Great Clock stands silent. Snow has settled on its hands.'],['Lestrade','Impossible, Holmes! I guarded this door all evening with two constables.'],['Holmes','Then nobody used the door. Show me where each of you stood.']],
- post:[['Lestrade','So nobody could have passed me. Ha! I told you.'],['Holmes','Look up, Inspector. That little window is open. A cat could squeeze in. Or somebody small.']],clue:'The thief climbed in through a tiny window, so they must be small. Lestrade was at the door all evening.'},
-{t:'A song at the opera',n:5,bg:'stage',cast:['Irene','Holmes','Watson'],goal:'Find everyone’s place in the theatre.',
- pre:[['','Golden light spills from the opera house. Inside, the show has paused.'],['Irene','Sherlock. I wondered when you would come and accuse me.'],['Holmes','You are clever, light on your feet, and fond of shiny things.'],['Irene','All true! But check the seats, detective. See who was watching me.']],
- post:[['Irene','Five hundred people heard me hold a high note at nine o’clock.'],['Watson','I’m afraid that’s a perfect alibi, Holmes.'],['Irene','Look for someone who wanted the night to last. I only wanted it to end. My feet hurt.']],clue:'Irene was singing on stage at nine. Five hundred people saw her.'},
-{t:'Crumbs in the snow',n:6,bg:'roof',cast:['Watson','Mary','Holmes'],goal:'Trace who walked past the tower window.',
- pre:[['','Up on the roof, the whole city glows softly under the fog.'],['Mary','John, look. There are crumbs on the window ledge.'],['Watson','Mary and I were having supper together until ten. We saw nothing, I’m sorry to say.'],['Holmes','Then let us map the footprints instead.']],
- post:[['Mary','Ginger biscuit! Still soft. It was baked today.'],['Holmes','A thief who stops for a biscuit. I like them already.']],clue:'There were fresh ginger biscuit crumbs on the ledge. Mary and Watson were at supper together.'},
-{t:'Mrs Hudson’s kitchen',n:6,bg:'room',cast:['Mrs Hudson','Holmes','Mycroft','Wiggins'],goal:'Work out who was sitting where at teatime.',
- pre:[['','The kitchen at 221B smells of ginger and warm butter.'],['Mrs Hudson','Of course they’re mine, dear. Nobody else puts orange peel in.'],['Holmes','Who came to tea today, Mrs Hudson?'],['Mrs Hudson','Oh, half of London! Let me think who sat where...']],
- post:[['Mrs Hudson','I gave a bag of biscuits to Mary, one to Mycroft, one to little Wiggins...'],['Mrs Hudson','...and one to that Professor. He looked so thin.'],['Watson','You gave biscuits to MORIARTY?']],clue:'Mary, Mycroft, Wiggins and Moriarty each went home with ginger biscuits.'},
-{t:'The Hound’s opinion',n:6,bg:'street',cast:['the Hound','Holmes','Watson'],goal:'Follow the scent through the fog.',
- pre:[['','Two green eyes shine in the fog. Something huge pads closer.'],['Watson','Holmes! It’s the Hound of the Baskervilles!'],['Holmes','He lives with us now, Watson. Do try to keep up. Here, boy. Smell the ledge.'],['the Hound','Sniff. Sniff sniff.']],
- post:[['the Hound','Woof!'],['Watson','His tail is wagging. He knows this person. He LIKES this person.'],['Holmes','Interesting. He growls at the Professor every single time.']],clue:'The Hound wagged his tail at the thief’s scent. He always growls at Moriarty.'},
-{t:'The Professor confesses',n:6,bg:'tower',cast:['Moriarty','Holmes','Lestrade'],goal:'Catch the Professor before he slips away.',
- pre:[['','A tall hat moves behind the clock face.'],['Moriarty','Good evening, Holmes. Yes, yes. I came to steal the golden key.'],['Lestrade','Aha! Arrest him!'],['Moriarty','But I was too LATE. Do you know how embarrassing that is?']],
- post:[['Moriarty','The key was already gone. I heard someone on the roof, whistling a street tune.'],['Holmes','Whistling? You’re certain?'],['Moriarty','Cheerfully. It was very annoying.']],clue:'Moriarty arrived too late. He heard the thief whistling a street tune on the roof.'},
-{t:'The silent club',n:7,bg:'room',cast:['Mycroft','Holmes','Watson'],goal:'Find each member’s chair without making a sound.',
- pre:[['','At the Diogenes Club, nobody may speak. It is Mycroft’s favourite place on Earth.'],['Mycroft','Shh.'],['Holmes','Brother, where were you at nine?'],['Mycroft','Shh. In my chair. Asleep. Check the seating plan, quietly.']],
- post:[['Mycroft','You see? I haven’t moved since Tuesday.'],['Watson','He could never fit through that window anyway.'],['Mycroft','I heard that. One more thing, Sherlock. This was under the tower door. A child’s handwriting.'],['','“Please dont let it be tomorow yet.”']],clue:'Mycroft was asleep at his club. A note in a child’s handwriting says: “Please dont let it be tomorow yet.”'},
-{t:'Across the rooftops',n:7,bg:'roof',cast:['Wiggins','Holmes','Watson','the Hound'],goal:'Follow Wiggins safely across the rooftops.',
- pre:[['Holmes','Wiggins. Of course. Small, quick, loved by dogs, and always whistling.'],['Watson','But why would he do it? He’s the best of our street helpers.'],['Holmes','Let’s ask him. Gently, Watson. The roofs are icy.']],
+{t:'Nine o’clock',n:5,bg:'room',cast:['Holmes','Watson','Mrs Hudson','Mary','the Hound'],goal:'This is 221B at nine o’clock. Each colour is the area one person was in, and nobody was close to anyone else.',
+ things:['table','clock','fire','teapot'],who:'Mary',ask:'Who was sitting at the supper table?',found:'Mary was at the supper table at nine o’clock.',
+ pre:[['','New Year’s Eve, London. Fog curls along Baker Street like a sleepy cat.'],['Mrs Hudson','Mr Holmes! The kitchen clock has stopped. And the hall clock. And yours!'],['Watson','My watch too. They all say nine o’clock exactly.'],['Holmes','Somebody has stopped time itself, Watson. How wonderful.'],['Holmes','Detective, here is a map of the house. Work out where each of us was at nine.'],['Holmes','Start with a colour that has only one square. Somebody must be there.']],
+ post:[['Mary','That’s right. I was at the table, wondering where the pudding was.'],['Holmes','So none of us did it. Now, the Great Clock leads all the others. It only stops if someone takes its golden key.'],['Watson','And if it isn’t back before midnight?'],['Holmes','Then the New Year can never begin.']],clue:'Someone took the golden key at nine o’clock. Mary was at our supper table then.'},
+{t:'The locked tower',n:5,bg:'tower',cast:['Lestrade','Holmes','Watson','Mary','the Hound'],goal:'Everyone searches the tower yard. Each colour is one person’s patch to search, and they keep well apart.',
+ things:['prints','door','lamp','barrel'],who:'the Hound',ask:'Who found the footprints?',found:'The Hound found footprints in the snow.',
+ pre:[['','The Great Clock stands silent. Snow has settled on its hands.'],['Lestrade','Impossible, Holmes! I guarded this door all evening with two constables.'],['Holmes','Then nobody used the door. Spread out, everyone, and search the snow.']],
+ post:[['the Hound','Woof!'],['Watson','Footprints! But look how tiny they are.'],['Holmes','And they stop under that little window. A cat could squeeze in. Or somebody small.'],['Lestrade','So nobody got past me. Ha! I told you.']],clue:'Small footprints lead to a tiny window. Lestrade was guarding the door all evening.'},
+{t:'A song at the opera',n:5,bg:'stage',cast:['Irene','Holmes','Watson','Mary','Lestrade'],goal:'We act out nine o’clock at the opera. Each colour is one person’s part of the theatre.',
+ things:['spot','violin','ticket','rose'],who:'Irene',ask:'Who was standing in the spotlight?',found:'Irene was standing in the spotlight.',
+ pre:[['','Golden light spills from the opera house. Inside, the show has paused.'],['Irene','Sherlock. I wondered when you would come and accuse me.'],['Holmes','You are clever, light on your feet, and fond of shiny things.'],['Irene','All true! So let us act it out. Put everyone exactly where they were at nine.']],
+ post:[['Irene','In the spotlight, holding a very high note. Five hundred people heard me.'],['Watson','I’m afraid that’s a perfect alibi, Holmes.'],['Irene','Look for someone who wanted the night to last. I only wanted it to end. My feet hurt.']],clue:'Irene was in the spotlight at nine. Five hundred people saw her.'},
+{t:'Crumbs in the snow',n:6,bg:'roof',cast:['Mary','Watson','Holmes','Lestrade','the Hound','Wiggins'],goal:'Now the tower roof. Each colour is one person’s patch, and it’s icy, so nobody stands close together.',
+ things:['crumbs','chimney','ladder','lamp','bird'],who:'Mary',ask:'Who found the crumbs?',found:'Mary found crumbs on the ledge.',
+ pre:[['','Up on the roof, the whole city glows softly under the fog.'],['Holmes','Our thief climbed up here. Wiggins, you know these roofs. Bring the lamp.'],['Wiggins','Y-yes, Mr Holmes.'],['Holmes','One patch each, everyone. Mind the ice.']],
+ post:[['Mary','Ginger biscuit crumbs! Still soft. They were baked today.'],['Holmes','A thief who stops for a biscuit. I like them already.'],['Wiggins','...'],['Watson','Are you all right, Wiggins? You’ve gone very quiet.']],clue:'Fresh ginger biscuit crumbs were on the ledge by the tiny window.'},
+{t:'Mrs Hudson’s kitchen',n:6,bg:'room',cast:['Mrs Hudson','Holmes','Mycroft','Wiggins','Mary','Moriarty'],goal:'This is teatime in Mrs Hudson’s kitchen. Each colour is where one guest could sit.',
+ things:['tin','teapot','cake','table','fire'],who:'Moriarty',ask:'Who was sitting by the biscuit tin?',found:'Professor Moriarty was sitting by the biscuit tin!',
+ pre:[['','The kitchen at 221B smells of ginger and warm butter.'],['Mrs Hudson','Of course they’re my biscuits, dear. Nobody else puts orange peel in.'],['Holmes','Who came to tea today, Mrs Hudson?'],['Mrs Hudson','Oh, half of London! Let me think who sat where...']],
+ post:[['Watson','You had MORIARTY to tea?'],['Mrs Hudson','He looked so thin. He ate eleven.'],['Mrs Hudson','I sent a bag home with him too. And with Mary, and Mycroft, and little Wiggins.'],['Holmes','Four bags of biscuits. Four people to think about.']],clue:'Moriarty, Mary, Mycroft and Wiggins each took home a bag of ginger biscuits.'},
+{t:'The Hound’s opinion',n:6,bg:'street',cast:['the Hound','Holmes','Watson','Lestrade','Mary','Mrs Hudson'],goal:'We follow the trail down Baker Street. Each colour is the stretch one person searches.',
+ things:['mitten','lamp','postbox','snowman','door'],who:'the Hound',ask:'Who found the lost mitten?',found:'The Hound found a little woollen mitten.',
+ pre:[['','Two green eyes shine in the fog. Something huge pads closer.'],['Lestrade','Holmes! It’s that enormous Hound again!'],['Holmes','He lives with us, Inspector. He has the best nose in London.'],['the Hound','Sniff. Sniff sniff.']],
+ post:[['the Hound','Woof! Woof!'],['Watson','A mitten, and his tail is wagging. He knows this smell. He LIKES this person.'],['Mrs Hudson','I knitted that! But I knit mittens for half the children in London.'],['Holmes','Interesting. He growls at the Professor every single time.']],clue:'The thief dropped a small mitten. The Hound wagged his tail at it. He always growls at Moriarty.'},
+{t:'The Professor confesses',n:6,bg:'tower',cast:['Moriarty','Holmes','Lestrade','Watson','Mary','the Hound'],goal:'Someone is inside the clock tower! Each colour is one hiding place. Close in without bumping into each other.',
+ things:['gear','bell','ladder','lamp','barrel'],who:'Moriarty',ask:'Who was hiding by the big gear wheel?',found:'Moriarty was hiding by the gear wheel.',
+ pre:[['','A tall hat moves behind the clock face.'],['Holmes','We are not alone. Surround the tower, quietly.'],['Lestrade','Quietly. Right. SURROUND THE TOWER!'],['Watson','Oh, Inspector.']],
+ post:[['Moriarty','Yes, yes. You’ve found me. I came to steal the golden key.'],['Lestrade','Aha! Arrest him!'],['Moriarty','But I was too LATE. It was already gone. Do you know how embarrassing that is?'],['Moriarty','And somebody was on the roof, whistling a street tune. It was very annoying.']],clue:'Moriarty came too late. He heard the thief whistling a street tune on the roof.'},
+{t:'The silent club',n:7,bg:'room',cast:['Mycroft','Holmes','Watson','Lestrade','Mary','Irene','Moriarty'],goal:'At this club you may not speak or sit near anyone. Each colour is one person’s corner.',
+ things:['chair','book','fire','clock','teapot','lamp'],who:'Mycroft',ask:'Who was in the big armchair?',found:'Mycroft was in the big armchair, fast asleep.',
+ pre:[['','At the Diogenes Club, nobody may speak. It is Mycroft’s favourite place on Earth.'],['Mycroft','Shh.'],['Holmes','Brother, where were you at nine?'],['Mycroft','Shh. Find your seats, all of you. Then you will see where mine is.']],
+ post:[['Mycroft','My chair. I came here straight from tea, and I have been asleep in it ever since.'],['Watson','He could never fit through that window anyway.'],['Mycroft','I heard that. One more thing, Sherlock. This was under the tower door. A child’s handwriting.'],['','“Please dont let it be tomorow yet.”']],clue:'Mycroft was asleep at his club. A note in a child’s handwriting says: “Please dont let it be tomorow yet.”'},
+{t:'Across the rooftops',n:7,bg:'roof',cast:['Wiggins','Holmes','Watson','the Hound','Lestrade','Mary','Irene'],goal:'Search the rooftops for Wiggins. Each colour is one roof, and each roof can hold only one person.',
+ things:['chimney','ladder','bird','lamp','snowman','bell'],who:'Wiggins',ask:'Who was hiding behind the chimney?',found:'Wiggins was hiding behind the chimney.',
+ pre:[['Holmes','Wiggins. Of course. Small, quick, loved by dogs, and always whistling.'],['Watson','But why would he do it? He’s the best of our street helpers.'],['Holmes','Let’s find him and ask. Gently, Watson. The roofs are icy.']],
  post:[['Wiggins','I’m sorry, Mr Holmes. I didn’t mean any harm.'],['Wiggins','It was the best day ever. Tea, and biscuits, and everyone laughing.'],['Wiggins','Tomorrow I go back to sleeping under the bridge. So I thought, what if there’s no tomorrow?'],['','For once, Sherlock Holmes has nothing clever to say.']],clue:'Wiggins took the key because he didn’t want his best day to end.'},
-{t:'Midnight',n:7,bg:'tower',cast:['Holmes','Wiggins','Watson','Mrs Hudson','the Hound'],goal:'Get everyone to their places before midnight.',
+{t:'Midnight',n:7,bg:'tower',cast:['Wiggins','Holmes','Watson','Mrs Hudson','the Hound','Mary','Irene'],goal:'One minute to midnight! Get everyone to their places in the tower. Each colour is one person’s post.',
+ things:['key','bell','gear','ladder','lamp','clock'],who:'Wiggins',ask:'Who is standing at the golden key?',found:'Wiggins is standing at the golden key.',
  pre:[['Mrs Hudson','Under a BRIDGE? In this weather? Certainly not.'],['Holmes','We have a key to put back, and one minute to do it. Everyone to your places!'],['Wiggins','Can I be the one who turns it?'],['Holmes','I was hoping you would ask.']],
  post:[['','Click. The golden key turns. All over London, the clocks breathe in...'],['','BONG. Midnight. Snow turns gold in the light of the fireworks.','end'],['Mrs Hudson','There’s a small room at the top of 221B. It needs somebody in it.','end'],['Holmes','And I need an assistant. Here is another key, Wiggins. This one is yours to keep.','end'],['Wiggins','It’s tomorrow. And it’s still good!','end'],['','THE END. Thank you, detective. Baker Street will always leave a light on for you.','end']],clue:'Wiggins has a new key now. It opens the front door of 221B.'}],
 ask:'Holmes turns to you. “You have every clue, detective. Who took the golden key?”',
-suspects:{Moriarty:'“Me? The Hound growls at me. He wagged his tail at the thief!”',Irene:'“Darling, I was on stage at nine. Five hundred people heard me.”',Mycroft:'“Shh. I was asleep. And do I look as if I fit through tiny windows?”',Mary:'“John and I were at supper until ten, remember?”',Lestrade:'“I was guarding the door! Two constables were with me!”',Wiggins:''}};
+suspects:{Moriarty:'“Me? The Hound growls at me. He wagged his tail at that mitten!”',Irene:'“Darling, I was in the spotlight. You put me there yourself.”',Mycroft:'“Shh. I was in my armchair. And do I look as if I fit through tiny windows?”',Mary:'“I was at the supper table at nine. It was the first thing you proved!”',Lestrade:'“I was guarding the door! Two constables were with me!”',Wiggins:''}};
+// Things lying on the map, 24 units square.
+const THING={table:['supper table','<ellipse cx="12" cy="10" rx="10" ry="5" fill="#fff"/><ellipse cx="12" cy="9.500" rx="4" ry="2" fill="#ffb35c"/><path d="M5 14v7M19 14v7"/>'],clock:['clock','<circle cx="12" cy="12" r="9.500" fill="#fff3d9"/><path d="M12 6v6H7"/>'],fire:['fire','<path d="M12 2q9 9 6 15q-6 7-12 0q-3-6 6-15z" fill="#ff8a2a"/><path d="M12 11q4 5 0 9q-4-4 0-9z" fill="#ffd84d" stroke="none"/>'],
+teapot:['teapot','<path d="M17 11q6-1 4 5t-5 2" /><path d="M6 13L1 9" /><path d="M5 10h13q2 11-6 11T5 10z" fill="#7fc4f5"/><path d="M8 10q4-5 7 0M11.500 5.500v.1"/>'],prints:['footprints','<ellipse cx="7" cy="9" rx="3.500" ry="5" fill="#6b4a2a"/><path d="M5 17h4v3H5z" fill="#6b4a2a"/><ellipse cx="17" cy="6" rx="3.500" ry="5" fill="#6b4a2a"/><path d="M15 14h4v3h-4z" fill="#6b4a2a"/>'],door:['door','<path d="M5 22V7q7-9 14 0v15z" fill="#8a4a2a"/><path d="M15 14v.1" stroke-width="3"/>'],
+lamp:['lamp','<path d="M7 9h10l-2 11H9z" fill="#ffe27a"/><path d="M6 9l6-6 6 6zM8 21h8" fill="#6b7f8f"/>'],barrel:['barrel','<path d="M6 3h12q4 9 0 18H6Q2 12 6 3z" fill="#b5722f"/><path d="M4.500 8h15M4.500 16h15"/>'],spot:['spotlight','<path d="M9 2h6l7 17H2z" fill="#fff3a0"/><ellipse cx="12" cy="19" rx="10" ry="3" fill="#ffe14a"/>'],violin:['violin','<path d="M12 9V1"/><path d="M8 9h8q2 3-1 5q5 3 1 7q-4 3-8 0q-4-4 1-7q-3-2-1-5z" fill="#c4622a"/><path d="M12 12v7"/>'],
+ticket:['ticket','<path d="M2 7h20v3q-3 2 0 4v3H2v-3q3-2 0-4z" fill="#ff9cc2"/><path d="M15 8v8" stroke-dasharray="2 2"/>'],rose:['rose','<path d="M12 12v10M12 18l5-3" stroke="#2f7a35"/><circle cx="12" cy="8" r="6" fill="#e8402f"/><path d="M9 8q3-4 5 0t-4 2"/>'],crumbs:['crumbs','<path d="M4 9a7 7 0 1 1 11 5q-3-1-3 2Q4 17 4 9z" fill="#c98a45"/><path d="M8 7v.1M12 9v.1M8 12v.1" stroke-width="2.400"/><path d="M17 18v.1M13 21v.1M20 21v.1" stroke="#8a5528" stroke-width="3.500"/>'],
+chimney:['chimney','<path d="M6 9h12v13H6z" fill="#b5533f"/><path d="M4 5h16v4H4z" fill="#d06a52"/><path d="M6 15h12M12 9v6"/>'],ladder:['ladder','<path d="M7 2v20M17 2v20M7 7h10M7 12h10M7 17h10" stroke-width="2.600" stroke="#8a5528"/>'],bird:['pigeon','<path d="M3 13q6 1 8-6q5-5 8 0l3 1-3 2q0 9-8 9-6 0-8-6z" fill="#a3aec4"/><path d="M16 8v.1M10 19v3M14 19v3"/>'],tin:['biscuit tin','<path d="M3 9h18v12H3z" fill="#4a7fc4"/><path d="M2 5h20v4H2z" fill="#7fc4f5"/><circle cx="12" cy="15" r="3.500" fill="#c98a45"/>'],
+cake:['cake','<path d="M3 12h18v9H3z" fill="#ffd9b5"/><path d="M3 12q0-4 9-4t9 4q-2 4-4.500 1T12 13t-4.500 0T3 12z" fill="#ff9cc2"/><path d="M12 8V4"/>'],mitten:['mitten','<path d="M7 17V8q0-6 5-6t5 6v1q4-3 5 0 0 3-5 8z" fill="#e8402f"/><path d="M6 17h12v5H6z" fill="#fff"/>'],postbox:['post box','<path d="M6 22V7q6-7 12 0v15z" fill="#d92f35"/><path d="M9 11h6M4 22h16"/>'],snowman:['snowman','<circle cx="12" cy="16" r="6.500" fill="#fff"/><circle cx="12" cy="7" r="4.500" fill="#fff"/><path d="M10.500 6v.1M13.500 6v.1M12 15v.1M12 18v.1" stroke-width="2"/>'],
+gear:['gear wheel','<path d="M12 1v22M1 12h22M4 4l16 16M20 4L4 20" stroke-width="4"/><circle cx="12" cy="12" r="7.500" fill="#e0a91c"/><circle cx="12" cy="12" r="2.500" fill="#fff3d9"/>'],bell:['bell','<path d="M4 18q3-3 3-8 0-7 5-7t5 7q0 5 3 8z" fill="#ffd84d"/><path d="M10 20.500q2 2 4 0"/>'],chair:['armchair','<path d="M6 12V6q6-5 12 0v6z" fill="#e2607a"/><path d="M2 11q4-2 5 3h10q1-5 5-3v8H2z" fill="#c9445f"/><path d="M5 19v3M19 19v3"/>'],book:['book','<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1z" fill="#fff"/><path d="M12 6v14"/>'],
+key:['golden key','<path d="M11 12h11v5M17 12v4" stroke-width="4"/><path d="M11 12h11v5M17 12v4" stroke="#ffd84d" stroke-width="1.800"/><circle cx="7" cy="12" r="5" fill="#ffd84d"/><circle cx="7" cy="12" r="1.600" fill="#fff"/>']};
+const thing=k=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${K}" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round">${THING[k][1]}</svg>`;
+// The key thing lies where its finder ends up. The rest go on other squares, one of them under somebody else.
+function lay(){P.at={};if(S.mode!=='story'){$('legend').innerHTML='';return}const c=chap(),R=rng('map'+key),home=P.sol[P.look.indexOf(who(c.who))];P.at[home]=c.things[0];
+  const free=shuffle(P.g.map((_,i)=>i).filter(i=>!P.sol.includes(i)),R),busy=shuffle(P.sol.filter(i=>i!==home),R);c.things.slice(1).forEach((k,i)=>{P.at[i?free[i]:busy[0]]=k});
+  for(const i in P.at){const el=$('board').children[i];el.classList.add('ob');el.style.setProperty('--o',`url("data:image/svg+xml,${encodeURIComponent(thing(P.at[i]))}")`)}
+  $('legend').innerHTML=c.things.map((k,i)=>[k,i]).sort((a,b)=>THING[a[0]][0]<THING[b[0]][0]?-1:1).map(([k])=>`<span>${thing(k)}${THING[k][0]}</span>`).join('')}
+// Reading the finished map: tap the person standing at the right thing.
+let asking=false;
+function question(gain=''){const c=chap();asking=true;say(`Map solved!${gain} ${c.ask} Tap them on the map.`,'Show me',reveal,c.things[0])}
+function reveal(){if(!asking)return;asking=false;const c=chap(),k=key;S.found[S.level.story||1]=1;save();$('board').classList.add('told');$('board').children[P.sol[P.look.indexOf(who(c.who))]].classList.add('spot');if(Music.on())Music.chime();
+  say(c.found,'What happens next',learn,c.things[0]);setTimeout(()=>{if(key===k&&won&&$('scene').hidden&&!document.querySelector('dialog[open]'))learn()},2600)}
+function answer(i){if(cells[i]!==2)return;const c=chap(),n=C[P.look[P.g[i]]][0];if(n===c.who)return reveal();say(`That’s ${n}, but not the right square. ${c.ask}`,'Show me',reveal,c.things[0])}
 const roofs='<path d="M0 400V270h40v-30h14v30h46l34-34 34 34v-50h12v50h50v-90l20-50 20 50v90h44v-34h12v34h40l28-28 26 28v130z" fill="#1d1230"/>',stars=Array.from({length:26},(_,i)=>`<circle cx="${i*83%400}" cy="${i*47%170}" r="${1+i%3*.5}" fill="#fff" opacity="${.35+i%4*.15}"/>`).join('');
 const fog='<g class="fog"><ellipse cx="90" cy="300" rx="190" ry="26" fill="#cfc3ee" opacity=".22"/><ellipse cx="320" cy="335" rx="210" ry="32" fill="#cfc3ee" opacity=".2"/></g>';
 const sky=(a,b)=>`<defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="400" fill="url(#sk)"/>`;
@@ -383,11 +419,11 @@ function accuse(then){still('street',['Holmes'],'ask');const put=x=>{$('shown').
 // Title screen: the first tap also lets the browser start the music.
 let ready2=false;
 const sheet=id=>$(id).showModal(),shutAll=()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close());
-function titleUp(){shutAll();still('street',['Mrs Hudson','Watson','Holmes','Irene','Wiggins'],'title');rank();const n=openCh(),old=S.done['story-1'],end=S.done['story-10'];
+function titleUp(){shutAll();still('street',['Mrs Hudson','Watson','Holmes','Irene','Wiggins'],'title');rank();const cur=S.level.story||1,stay=!!S.games['story-'+cur]?.won&&cur<openCh(),n=stay?cur:openCh(),old=S.done['story-1'],end=S.done['story-10'];
   $('shown').textContent=$('told').textContent=end?'The clocks are ticking again. Thank you, detective.':old?`Next: chapter ${n}, ${CASE.chapters[n-1].t}`:'Every clock in London has stopped. Can you find out who did it before midnight?';$('speaker').textContent='Baker Street';
   $('picks').innerHTML=`<button id="play">${end?'Play the story again':old?'Continue story':'Play story'}</button><button id="today">Daily puzzle</button><button id="puz">Puzzles</button><button id="chaps">Chapters</button><button id="opts">Options</button>`;
   $('picks').onclick=e=>{e.stopPropagation();const b=e.target.id;ready2=true;
-    if(b==='play'){if(end)return enter(1);const same=S.mode==='story'&&S.level.story===n;S.level.story=n;pick('story');if(won&&same)learn()}
+    if(b==='play'){if(end)return enter(1);S.level.story=n;pick('story');if(stay&&S.found[n])learn()}
     if(b==='today')pick('daily');if(b==='puz'){modesList();sheet('d-puzzles')}if(b==='chaps'){chapters();sheet('d-chapters')}if(b==='opts')sheet('d-options')}}
 function chapters(){const top=openCh();$('chapters').innerHTML=CASE.chapters.map((c,i)=>`<button id="c-${i+1}" data-c="${i+1}" ${i<top?'':'disabled'}>${i<top?'':LOCK}${i+1}. ${c.t}<small>${S.done['story-'+(i+1)]?'Solved. Tap to play again':i<top?'Ready to play':`Solve chapter ${i} to unlock`}</small></button>`).join('')}
 const LOCK='<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="10" width="16" height="12" rx="3" fill="currentColor"/></svg>';
@@ -404,7 +440,7 @@ $('levels').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=
 let sure=false;const calmReset=()=>{sure=false;$('wipe').textContent='Reset my progress';$('wipe').className='';$('keep').hidden=true};
 $('keep').onclick=calmReset;$('d-options').onclose=calmReset;
 $('wipe').onclick=()=>{if(!sure){sure=true;$('wipe').textContent='Yes, reset everything';$('wipe').className='sure';$('keep').hidden=false;return}
-  key='';Object.assign(S,{mode:'story',level:{},best:{},games:{},done:{},xp:0,seen:{},named:false});save();load0();titleUp()};
+  key='';Object.assign(S,{mode:'story',level:{},best:{},games:{},done:{},xp:0,seen:{},found:{},named:false});save();load0();titleUp()};
 const load0=()=>{ready2=false;load();ready2=true};
 const enter=n=>{shutAll();cover(false);ready2=true;S.mode='story';toCh(n)};
 $('chapters').onclick=e=>{const b=e.target.closest('button');if(b)enter(+b.dataset.c)};
@@ -413,8 +449,8 @@ $('home').onclick=goHome;$('quit').onclick=e=>{e.stopPropagation();goHome()};$('
 document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d||e.target.className==='x')d.close()});
 // The phone's own back button returns to the start page too.
 addEventListener('hashchange',()=>{if(location.hash!=='#play'&&($('scene').hidden||$('scene').className!=='title'))goHome()});
-const toCh=n=>{S.level.story=n;if(S.done['story-'+n]){delete S.games['story-'+n];key='';delete S.seen[n];if(n===9)S.named=false}load();save()};
-function learn(){if(S.mode!=='story'||!won)return;const n=S.level.story||1,c=chap(),fin=n===CASE.chapters.length;scene(fin?c.post:[...c.post,['',c.clue,'clue']],c.bg,()=>{if(fin){notes();say('Case closed! There are plenty more puzzles to play.','Daily puzzle',()=>pick('daily'))}else toCh(n+1)})}
+const toCh=n=>{S.level.story=n;if(S.done['story-'+n]){delete S.games['story-'+n];key='';delete S.seen[n];delete S.found[n];if(n===9)S.named=false}load();save()};
+function learn(){if(S.mode!=='story'||!won||!$('scene').hidden)return;asking=false;const n=S.level.story||1,c=chap(),fin=n===CASE.chapters.length;scene(fin?c.post:[...c.post,['',c.clue,'clue']],c.bg,()=>{if(fin){notes();say('Case closed! There are plenty more puzzles to play.','Daily puzzle',()=>pick('daily'))}else toCh(n+1)})}
 function notes(){$('book').hidden=S.mode!=='story';const got=CASE.chapters.filter((c,i)=>S.done['story-'+(i+1)]);
   $('clues').innerHTML=got.map(c=>`<li>${c.clue}</li>`).join('')||'<li>No clues yet. Solve the first chapter to find one.</li>'}
 function tell(){const n=S.level.story||1,c=chap(),ready=()=>say(c.goal);notes();if(won||!ready2)return;
@@ -445,7 +481,7 @@ B.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;cons
   const mark=x=>{if(cells[x]===1-drag.to)cells[x]=drag.to};if(!drag.on){drag.on=true;hint=null;mark(drag.c)}mark(c);paint()});
 B.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(d.on){if(d.was.some((v,i)=>v!==cells[i])){past.push(d.was);change(()=>{},false)}}else tap(d.c)});
 B.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id){cells=drag.was;drag=null;paint()}});
-B.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)tap(+b.dataset.c)});
+B.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&asking)return answer(+b.dataset.c);if(b&&e.detail===0)tap(+b.dataset.c)});
 B.addEventListener('keydown',e=>{const c=+e.target.dataset.c,n=P.n,k=e.key,to=k==='ArrowLeft'&&c%n?c-1:k==='ArrowRight'&&c%n<n-1?c+1:k==='ArrowUp'?c-n:k==='ArrowDown'?c+n:-1;if(!k.startsWith('Arrow'))return;e.preventDefault();if(B.children[to]){e.target.tabIndex=-1;B.children[to].tabIndex=0;B.children[to].focus()}});
 const undo=()=>{if(past.length&&!won){const p=past.pop();change(()=>{cells=p},false)}};
 addEventListener('keydown',e=>{if(!$('scene').hidden&&film&&(e.key===' '||e.key==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();$('scene').click()}if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo()}});
